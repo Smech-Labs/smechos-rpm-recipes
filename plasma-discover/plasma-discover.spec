@@ -111,7 +111,6 @@ Recommends: %{name}-packagekit = %{version}-%{release}
 Recommends: %{name}-flatpak = %{version}-%{release}
 
 %if 0%{?fedora} > 35
-Recommends: fedora-appstream-metadata
 %endif
 
 # Enable -offline-updates by default
