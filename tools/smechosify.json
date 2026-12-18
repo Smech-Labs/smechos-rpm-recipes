@@ -180,6 +180,58 @@
         "class": "branding",
         "reason": "requires Fedora's look-and-feel"
       }
+    ],
+    "kde-settings": [
+      {
+        "pattern": "system-backgrounds-kde",
+        "class": "branding",
+        "reason": "Fedora's KDE wallpaper package; stock KDE wallpapers are used"
+      },
+      {
+        "pattern": "^Requires:\\s+system-logos",
+        "class": "branding",
+        "reason": "Fedora's logo package"
+      },
+      {
+        "pattern": "fedora-bookmarks\\.sh",
+        "class": "branding",
+        "reason": "Fedora bookmarks installer (file removed by the patch)"
+      },
+      {
+        "pattern": "kcm-about-distrorc",
+        "class": "branding",
+        "reason": "Fedora logo for the About page (file removed by the patch)"
+      },
+      {
+        "pattern": "00-start-here-2\\.js",
+        "class": "branding",
+        "reason": "sets the Fedora start-here icon (file removed by the patch)"
+      },
+      {
+        "pattern": "look-and-feel/org\\.fedoraproject",
+        "class": "branding",
+        "reason": "Fedora look-and-feel directories (removed by the patch)"
+      },
+      {
+        "pattern": "wallpapers/Fedora",
+        "class": "branding",
+        "reason": "Fedora wallpaper symlink"
+      },
+      {
+        "pattern": "^mkdir -p %\\{buildroot\\}%\\{_datadir\\}/wallpapers",
+        "class": "branding",
+        "reason": "created only for the Fedora wallpaper symlink"
+      },
+      {
+        "pattern": "^test -e %\\{_datadir\\}/wallpapers/Default",
+        "class": "branding",
+        "reason": "check for Fedora's default wallpaper"
+      },
+      {
+        "pattern": "11-fedora-kde-policy\\.rules",
+        "class": "vanilla",
+        "reason": "Fedora wheel-group clock policy (file removed by the patch)"
+      }
     ]
   },
   "remove_subpackages": {
@@ -229,6 +281,23 @@
         "class": "integration",
         "reason": "SDDM theme; SmechOS uses Plasma Login Manager, not SDDM"
       }
+    ],
+    "kde-settings": [
+      {
+        "name": "sddm",
+        "class": "integration",
+        "reason": "SDDM configuration; SmechOS uses Plasma Login Manager"
+      },
+      {
+        "name": "plasmalogin",
+        "class": "branding",
+        "reason": "its only content was the Fedora login screen wallpaper (file removed by the patch)"
+      },
+      {
+        "name": "initial-setup-gui-wayland-plasma",
+        "class": "integration",
+        "reason": "initial-setup GUI backend; SmechOS uses plasma-setup"
+      }
     ]
   },
   "excluded": {
@@ -241,5 +310,15 @@
     "fedora-repos": "Fedora's repository definitions and keys; SmechOS repositories are configured in spk",
     "fedora-release": "replaced by smechos-release",
     "sddm": "SmechOS uses Plasma Login Manager (plasma-login-manager), not SDDM"
+  },
+  "add_patches": {
+    "kde-settings": [
+      {
+        "file": "kde-settings-smechos.patch",
+        "number": 900,
+        "class": "branding",
+        "reason": "removes Fedora branding and Fedora-specific defaults from the source tree (see the patch header)"
+      }
+    ]
   }
 }

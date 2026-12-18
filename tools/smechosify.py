@@ -143,6 +143,18 @@ def process(name, cfg, up, rc):
                     in_changelog = True
                 if not in_changelog and not l.lstrip().startswith("#") and rx.search(l):
                     problems.append("%s: still refers to the removed subpackage %s: %s" % (name, rn, l.strip()[:90]))
+    for item in cfg.get("add_patches", {}).get(name, []):
+        srcpatch = os.path.join(HERE, "..", "patches", name, item["file"])
+        if not os.path.exists(srcpatch):
+            problems.append("%s: patch file %s is missing" % (name, srcpatch))
+            continue
+        shutil.copy(srcpatch, os.path.join(dst, item["file"]))
+        idx = max((i for i, l in enumerate(lines) if re.match(r"^Source\d*:", l)), default=None)
+        if idx is None:
+            problems.append("%s: no Source line to put the patch after" % name)
+            continue
+        lines.insert(idx + 1, "Patch%d: %s" % (item.get("number", 900), item["file"]))
+        changes.append((item["class"], "added patch %s: %s" % (item["file"], item["reason"])))
     for fname, (cls, reason) in cfg["kept_patches"].get(name, {}).items():
         if not any(re.match(r"^Patch\d*:", l) and os.path.basename(l.split(":", 1)[1].strip().replace("%{name}", name)) == fname for l in lines):
             problems.append("%s: kept patch %s is not in the spec" % (name, fname))
@@ -196,7 +208,7 @@ def main():
     up, rc = sys.argv[1], sys.argv[2]
     cfg = json.load(open(os.path.join(HERE, "smechosify.json")))
     only = sys.argv[sys.argv.index("--only") + 1:] if "--only" in sys.argv else None
-    names = sorted(set(cfg["drop_patches"]) | set(cfg["drop_lines"]) | set(cfg["remove_subpackages"]) | set(cfg["kept_patches"]))
+    names = sorted(set(cfg["drop_patches"]) | set(cfg["drop_lines"]) | set(cfg["remove_subpackages"]) | set(cfg["kept_patches"]) | set(cfg.get("add_patches", {})))
     if only:
         names = [n for n in names if n in only]
     bad = 0

@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ALLOW = [re.compile(l.strip()) for l in open(os.path.join(HERE, "branding-allowlist.txt")) if l.strip() and not l.startswith("#")]
 
 # Whole packages whose purpose is Fedora identity. They are replaced, not edited.
-REPLACE = re.compile(r"^(fedora-(release.*|logos|repos|gpg-keys|workstation-repositories|flathub-remote|third-party|bookmarks|backgrounds.*|obsolete-packages|chromium-config.*|kde-.*)|f\d+-backgrounds.*|desktop-backgrounds.*|generic-.*|kde-settings.*|fedora-.*-theme.*)$")
+REPLACE = re.compile(r"^(fedora-(release.*|logos|repos|gpg-keys|workstation-repositories|flathub-remote|third-party|bookmarks|backgrounds.*|obsolete-packages|chromium-config.*|kde-.*)|f\d+-backgrounds.*|desktop-backgrounds.*|generic-.*|fedora-.*-theme.*)$")
 THEME_NAME = re.compile(r"(theme|backgrounds?|wallpapers?|logos?|splash|lookandfeel|plymouth|sddm-theme|grub2?-theme)", re.I)
 DEP_TAG = re.compile(r"^(Build)?(Requires|Recommends|Suggests|Supplements|Enhances|Conflicts|Obsoletes)(\(\w+\))?:\s*(.*)$")
 FEDORA_DEP = re.compile(r"\b(fedora-[A-Za-z0-9_.+-]+|f\d+-backgrounds[\w-]*|desktop-backgrounds[\w-]*|generic-(logos|release)[\w-]*|redhat-(logos|release)[\w-]*)")
