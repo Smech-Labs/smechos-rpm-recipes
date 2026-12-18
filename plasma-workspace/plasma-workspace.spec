@@ -243,7 +243,6 @@ Requires:       xrdb xprop
 Requires:       kde-settings-plasma
 
 # Default look-and-feel theme
-Requires:       plasma-lookandfeel-fedora = %{version}-%{release}
 
 # New theming engine
 Recommends:     plasma-union
@@ -381,23 +380,6 @@ BuildArch:      noarch
 %description -n sddm-wayland-plasma
 This package contains configuration and dependencies for SDDM
 to use KWin for the Wayland compositor for the greeter.
-
-%package -n plasma-lookandfeel-fedora
-Summary:  Fedora look-and-feel for Plasma
-Requires: %{name} = %{version}-%{release}
-# lockscreen look-and-feel imports qml: QtQuick.VirtualKeyboard
-Requires: qt6-qtvirtualkeyboard
-# when switched to noarch
-Obsoletes: plasma-lookandfeel-fedora < 5.8.0-5
-# https://bugzilla.redhat.com/show_bug.cgi?id=1356890
-Obsoletes: f22-kde-theme < 22.4
-Obsoletes: f23-kde-theme < 23.1
-Obsoletes: f24-kde-theme < 24.6
-Obsoletes: f24-kde-theme-core < 5.10.5-2
-BuildArch: noarch
-%description -n plasma-lookandfeel-fedora
-%{summary}.
-
 
 %prep
 %autosetup -p1
@@ -659,10 +641,6 @@ fi
 
 %files -n sddm-wayland-plasma
 %{_prefix}/lib/sddm/sddm.conf.d/plasma-wayland.conf
-
-%files -n plasma-lookandfeel-fedora
-%{_kf6_datadir}/plasma/look-and-feel/org.fedoraproject.fedora*.desktop/
-
 
 %changelog
 * Tue Dec 08 2026 Jan Grulich <jgrulich@redhat.com> - 6.8.4-2
