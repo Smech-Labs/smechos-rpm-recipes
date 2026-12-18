@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/sddm
+branch: rawhide
+commit: 9916a8546161bc471b980f2c8e874b1524fb3984
+committed: 2026-09-02T12:57:44-04:00
+subject: Add support for unlocking oo7 wallets with login

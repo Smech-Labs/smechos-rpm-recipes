@@ -1,0 +1,10 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: 9916a8546161bc471b980f2c8e874b1524fb3984
+fedora-source:   https://src.fedoraproject.org/rpms/sddm (rawhide)
+dist:            .smech1
+delta:           branding, vanilla
+changes:
+  - branding: dropped patch sddm-0.20.0-fedora_config.patch: Fedora's default SDDM configuration (theme and defaults)
+  - vanilla: dropped patch sddm-0.18.0-environment_file.patch: Fedora-specific environment file handling
+  - vanilla: dropped patch sddm-rpmostree-tmpfiles-hack.patch: Fedora Atomic (rpm-ostree) workaround
+  - branding: removed 2 line(s) matching desktop-backgrounds-compat: Fedora's wallpaper compatibility package; stock KDE wallpapers are used
