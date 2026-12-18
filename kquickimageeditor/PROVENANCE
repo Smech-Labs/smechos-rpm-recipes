@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: 5e8f9b61ff2effa3fae20b4eac221bb4657d55a4
+fedora-source:   https://src.fedoraproject.org/rpms/kquickimageeditor (rawhide)
+dist:            .smech1
+delta:           none
+changes:
+  - build-fix: kept patch 68.patch: upstream merge request that fixes the build on ARM with SVE (needed for aarch64)
