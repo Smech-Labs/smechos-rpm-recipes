@@ -365,6 +365,19 @@ rm -f %{buildroot}%{_mandir}/man5/report_rhel_bugzilla.conf.5
     mv %{buildroot}/%{_bindir}/reporter-bugzilla-python %{buildroot}/%{_bindir}/reporter-bugzilla
 %endif
 
+# SmechOS: files of the removed subpackage fedora are not shipped
+rm -rf %{buildroot}%{_datadir}/%{name}/workflows/workflow_FedoraCCpp.xml
+rm -rf %{buildroot}%{_datadir}/%{name}/workflows/workflow_FedoraKerneloops.xml
+rm -rf %{buildroot}%{_datadir}/%{name}/workflows/workflow_FedoraPython.xml
+rm -rf %{buildroot}%{_datadir}/%{name}/workflows/workflow_FedoraPython3.xml
+rm -rf %{buildroot}%{_datadir}/%{name}/workflows/workflow_FedoraVmcore.xml
+rm -rf %{buildroot}%{_datadir}/%{name}/workflows/workflow_FedoraXorg.xml
+rm -rf %{buildroot}%{_datadir}/%{name}/workflows/workflow_FedoraLibreport.xml
+rm -rf %{buildroot}%{_datadir}/%{name}/workflows/workflow_FedoraJava.xml
+rm -rf %{buildroot}%{_datadir}/%{name}/workflows/workflow_FedoraJavaScript.xml
+rm -rf %{buildroot}%{_sysconfdir}/libreport/workflows.d/report_fedora.conf
+rm -rf %{buildroot}%{_mandir}/man5/report_fedora.conf.5.*
+
 %check
 make check|| {
     # find and print the logs of failed test

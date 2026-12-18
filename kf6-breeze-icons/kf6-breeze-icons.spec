@@ -125,6 +125,9 @@ ln -sr %{buildroot}%{_kf6_datadir}/icons/breeze/apps/48/org.fedoraproject.Anacon
 %endif
 
 ## trigger-based scriptlets
+# SmechOS: files of the removed subpackage breeze-icon-theme-fedora are not shipped
+rm -rf %{buildroot}%{_datadir}/icons/breeze*/apps/*/org.fedoraproject.AnacondaInstaller.svg
+
 %transfiletriggerin -n breeze-icon-theme -- %{_datadir}/icons/breeze
 gtk-update-icon-cache --force %{_datadir}/icons/breeze &>/dev/null || :
 

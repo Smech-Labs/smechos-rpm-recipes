@@ -441,6 +441,12 @@ grep libkworkspace.mo all.lang > libkworkspace6.lang
 cat *.lang | sort | uniq -u > %{name}.lang
 
 
+# SmechOS: files of the removed subpackage plasma-lookandfeel-fedora are not shipped
+rm -rf %{buildroot}%{_kf6_datadir}/plasma/look-and-feel/org.fedoraproject.fedora*.desktop/
+
+# SmechOS: files of the removed subpackage sddm-wayland-plasma are not shipped
+rm -rf %{buildroot}%{_prefix}/lib/sddm/sddm.conf.d/plasma-wayland.conf
+
 %check
 desktop-file-validate %{buildroot}%{_kf6_datadir}/applications/org.kde.{plasmashell,kcolorschemeeditor,kfontview,plasmawindowed,klipper,plasma-interactiveconsole,baloorunner,secretprompter}.desktop ||:
 

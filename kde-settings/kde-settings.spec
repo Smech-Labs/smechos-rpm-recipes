@@ -124,6 +124,15 @@ rm -rv %{buildroot}%{_libexecdir}/initial-setup
 ## unpackaged files
 
 
+# SmechOS: files of the removed subpackage sddm are not shipped
+rm -rf %{buildroot}%{_prefix}/lib/sddm/sddm.conf.d/kde_settings.conf
+
+# SmechOS: files of the removed subpackage plasmalogin are not shipped
+rm -rf %{buildroot}%{_prefix}/lib/plasmalogin/defaults.conf
+
+# SmechOS: files of the removed subpackage initial-setup-gui-wayland-plasma are not shipped
+rm -rf %{buildroot}%{_libexecdir}/initial-setup/run-gui-backend
+
 %check
 
 

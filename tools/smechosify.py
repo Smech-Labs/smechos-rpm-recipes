@@ -40,6 +40,36 @@ def subpackage_matches(main, kind, args, target):
     return name is not None and (name == target or name == main + "-" + target)
 
 
+ATTR = re.compile(r"^%(config(\([^)]*\))?|attr\([^)]*\)|ghost|lang\([^)]*\)|verify\([^)]*\)|defattr\([^)]*\))\s+")
+
+
+def files_to_rm(body):
+    """The paths a %files section lists, as `rm -rf %{buildroot}<path>` lines. Directories (%dir) and
+    documentation tags are skipped, so a directory shared with another package is never removed."""
+    out = []
+    for l in body[1:]:
+        t = l.strip()
+        if not t or t.startswith("#") or re.match(r"^%(if|ifarch|ifnarch|else|elif|endif|dir|doc|license|exclude|docdir)\b", t):
+            continue
+        while True:
+            m = ATTR.match(t)
+            if not m:
+                break
+            t = t[m.end():]
+        if t.startswith("%{") or t.startswith("/"):
+            out.append("rm -rf %{buildroot}" + t)
+    return out
+
+
+def add_to_install(lines, rm_lines, note):
+    """Append rm lines at the end of %install (before the next section)."""
+    start = next((i for i, l in enumerate(lines) if l.startswith("%install")), None)
+    if start is None or not rm_lines:
+        return lines, False
+    end = next((j for j in range(start + 1, len(lines)) if SECTION.match(lines[j])), len(lines))
+    return lines[:end] + ["# SmechOS: " + note] + rm_lines + [""] + lines[end:], True
+
+
 def balanced(lines):
     depth = 0
     for l in lines:
@@ -120,10 +150,13 @@ def process(name, cfg, up, rc):
     for item in cfg["remove_subpackages"].get(name, []):
         secs, out, n = split_sections(lines), [], 0
         removed_names = set()
+        rm_lines = []
         for kind, args, body in secs:
             if kind in SUBPKG_KINDS and subpackage_matches(name, kind, args, item["name"]):
                 n += 1
                 removed_names.add(subpackage_name(name, args))
+                if kind == "files":
+                    rm_lines += files_to_rm(body)
                 # Keep the conditional structure around the section (an empty %if block is valid) so that
                 # the %if/%endif lines still pair with the same neighbours; drop only the content.
                 out += [l for l in body if re.match(r"^\s*%(if|ifarch|ifnarch|ifos|ifnos|elif|else|endif)\b", l)]
@@ -134,6 +167,10 @@ def process(name, cfg, up, rc):
         else:
             changes.append((item["class"], "removed subpackage %s (%d sections): %s" % (item["name"], n, item["reason"])))
         lines = out
+        if rm_lines:
+            lines, done = add_to_install(lines, rm_lines, "files of the removed subpackage %s are not shipped" % item["name"])
+            if not done:
+                problems.append("%s: could not add the clean-up of %s to %%install" % (name, item["name"]))
         # Nothing left in the spec may still point at the removed subpackage.
         for rn in removed_names:
             rx = re.compile(r"(?<![\w.+-])" + re.escape(rn) + r"(?![\w.+-])")

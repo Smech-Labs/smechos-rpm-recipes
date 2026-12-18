@@ -259,6 +259,9 @@ rm -rf $RPM_BUILD_ROOT%{_datadir}/plymouth/themes/glow
 
 %if ! 0%{?rhel}
 %endif
+# SmechOS: files of the removed subpackage theme-charge are not shipped
+rm -rf %{buildroot}%{_datadir}/plymouth/themes/charge
+
 %postun theme-fade-in
 export PLYMOUTH_PLUGIN_PATH=%{_libdir}/plymouth/
 if [ $1 -eq 0 ]; then
