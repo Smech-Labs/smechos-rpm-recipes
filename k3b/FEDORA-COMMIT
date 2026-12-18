@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/k3b
+branch: rawhide
+commit: c483136909b770754792e4d6b76ce60d5c868539
+committed: 2026-12-09T18:35:29-05:00
+subject: 26.12.0

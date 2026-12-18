@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: c483136909b770754792e4d6b76ce60d5c868539
+fedora-source:   https://src.fedoraproject.org/rpms/k3b (rawhide)
+dist:            .smech1
+delta:           vanilla
+changes:
+  - vanilla: dropped patch prefer-wodim.patch: Fedora change: prefers wodim over upstream's choice
