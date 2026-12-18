@@ -6,6 +6,7 @@ Generated from the overlay in this repository. Every change is also recorded in 
 | --- | --- | ---: |
 | `NetworkManager` | branding | 2 |
 | `k3b` | vanilla | 1 |
+| `kde-settings` | branding, integration, vanilla | 14 |
 | `kf6-baloo` | vanilla | 1 |
 | `kf6-breeze-icons` | branding | 3 |
 | `kf6-kio` | vanilla | 2 |
