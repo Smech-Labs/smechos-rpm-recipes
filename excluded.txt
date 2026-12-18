@@ -1,5 +1,5 @@
-# Fedora source packages that SmechOS does not build or ship. One per line: package: reason.
-# Imported unmodified in smechos-rpm-recipes-upstream-rebuild; excluded here because they are Fedora identity.
+# Source packages that SmechOS does not build or ship. One per line: package: reason.
+# They stay imported unmodified in smechos-rpm-recipes-upstream-rebuild.
 fedora-logos: Fedora artwork
 f45-backgrounds: Fedora wallpapers
 desktop-backgrounds: Fedora wallpapers and their compatibility package; stock KDE wallpapers are used
@@ -8,3 +8,4 @@ fedora-third-party: Fedora's third-party repository handling
 fedora-third-party-repos: Fedora's third-party repository files
 fedora-repos: Fedora's repository definitions and keys; SmechOS repositories are configured in spk
 fedora-release: replaced by smechos-release
+sddm: SmechOS uses Plasma Login Manager (plasma-login-manager), not SDDM

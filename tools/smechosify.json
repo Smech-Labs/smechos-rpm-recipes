@@ -92,20 +92,6 @@
         "vanilla",
         "Fedora KDE SIG behavior change"
       ]
-    },
-    "sddm": {
-      "sddm-0.20.0-fedora_config.patch": [
-        "branding",
-        "Fedora's default SDDM configuration (theme and defaults)"
-      ],
-      "sddm-0.18.0-environment_file.patch": [
-        "vanilla",
-        "Fedora-specific environment file handling"
-      ],
-      "sddm-rpmostree-tmpfiles-hack.patch": [
-        "vanilla",
-        "Fedora Atomic (rpm-ostree) workaround"
-      ]
     }
   },
   "kept_patches": {
@@ -154,13 +140,6 @@
       }
     ],
     "plasma-desktop": [
-      {
-        "pattern": "desktop-backgrounds-compat",
-        "class": "branding",
-        "reason": "Fedora's wallpaper compatibility package; stock KDE wallpapers are used"
-      }
-    ],
-    "sddm": [
       {
         "pattern": "desktop-backgrounds-compat",
         "class": "branding",
@@ -223,6 +202,11 @@
         "name": "plasma-lookandfeel-fedora",
         "class": "branding",
         "reason": "Fedora look-and-feel for Plasma"
+      },
+      {
+        "name": "sddm-wayland-plasma",
+        "class": "integration",
+        "reason": "SDDM greeter configuration; SmechOS uses Plasma Login Manager, not SDDM"
       }
     ],
     "plymouth": [
@@ -238,6 +222,13 @@
         "class": "branding",
         "reason": "default configuration for reporting bugs through Fedora infrastructure"
       }
+    ],
+    "plasma-desktop": [
+      {
+        "name": "sddm-breeze",
+        "class": "integration",
+        "reason": "SDDM theme; SmechOS uses Plasma Login Manager, not SDDM"
+      }
     ]
   },
   "excluded": {
@@ -248,6 +239,7 @@
     "fedora-third-party": "Fedora's third-party repository handling",
     "fedora-third-party-repos": "Fedora's third-party repository files",
     "fedora-repos": "Fedora's repository definitions and keys; SmechOS repositories are configured in spk",
-    "fedora-release": "replaced by smechos-release"
+    "fedora-release": "replaced by smechos-release",
+    "sddm": "SmechOS uses Plasma Login Manager (plasma-login-manager), not SDDM"
   }
 }
