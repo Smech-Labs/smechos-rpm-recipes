@@ -64,20 +64,8 @@ Conflicts:   breeze-icon-theme < 6.13.0-2
 %{summary}.
 
 %if 0%{?fedora}
-%package -n breeze-icon-theme-fedora
-Summary:     Breeze icon theme Fedora specific icons
-License:     LGPL-3.0-or-later
-BuildArch:   noarch
-Requires:    breeze-icon-theme = %{version}-%{release}
-# This is for Fedora only
-Obsoletes:   breeze-icon-theme < 6.13.0-2
-Conflicts:   breeze-icon-theme < 6.13.0-2
-%description -n breeze-icon-theme-fedora
-%{summary}.
 %endif
-
 %endif
-
 %if %{with install_rcc}
 %package -n breeze-icon-theme-rcc
 Summary:     Breeze Qt resource files
@@ -178,12 +166,8 @@ gtk-update-icon-cache --force %{_datadir}/icons/breeze-dark &>/dev/null || :
 %endif
 
 %if 0%{?fedora}
-%files -n breeze-icon-theme-fedora
-%{_datadir}/icons/breeze*/apps/*/org.fedoraproject.AnacondaInstaller.svg
 %endif
-
 %endif
-
 %if %{with install_rcc}
 %files -n breeze-icon-theme-rcc
 %{_datadir}/icons/breeze/breeze-icons.rcc

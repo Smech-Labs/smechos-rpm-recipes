@@ -6,3 +6,4 @@ delta:           branding
 changes:
   - branding: removed 1 line(s) matching ^Requires:\s+fedora-release-common: ties the icon theme to the Fedora release package
   - branding: removed 1 line(s) matching ^Supplements:.*fedora-release-kde: pulls the icon theme in for Fedora's KDE edition
+  - branding: removed subpackage breeze-icon-theme-fedora (3 sections): Fedora-specific icons (Anaconda)
