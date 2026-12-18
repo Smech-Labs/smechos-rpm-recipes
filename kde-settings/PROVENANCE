@@ -1,0 +1,20 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: 1571d03ff4132930e912a0c60bba039041bc0ad5
+fedora-source:   https://src.fedoraproject.org/rpms/kde-settings (rawhide)
+dist:            .smech1
+delta:           branding, integration, vanilla
+changes:
+  - branding: removed 3 line(s) matching system-backgrounds-kde: Fedora's KDE wallpaper package; stock KDE wallpapers are used
+  - branding: removed 1 line(s) matching ^Requires:\s+system-logos: Fedora's logo package
+  - branding: removed 1 line(s) matching fedora-bookmarks\.sh: Fedora bookmarks installer (file removed by the patch)
+  - branding: removed 1 line(s) matching kcm-about-distrorc: Fedora logo for the About page (file removed by the patch)
+  - branding: removed 1 line(s) matching 00-start-here-2\.js: sets the Fedora start-here icon (file removed by the patch)
+  - branding: removed 4 line(s) matching look-and-feel/org\.fedoraproject: Fedora look-and-feel directories (removed by the patch)
+  - branding: removed 2 line(s) matching wallpapers/Fedora: Fedora wallpaper symlink
+  - branding: removed 1 line(s) matching ^mkdir -p %\{buildroot\}%\{_datadir\}/wallpapers: created only for the Fedora wallpaper symlink
+  - branding: removed 1 line(s) matching ^test -e %\{_datadir\}/wallpapers/Default: check for Fedora's default wallpaper
+  - vanilla: removed 1 line(s) matching 11-fedora-kde-policy\.rules: Fedora wheel-group clock policy (file removed by the patch)
+  - integration: removed subpackage sddm (3 sections): SDDM configuration; SmechOS uses Plasma Login Manager
+  - branding: removed subpackage plasmalogin (3 sections): its only content was the Fedora login screen wallpaper (file removed by the patch)
+  - integration: removed subpackage initial-setup-gui-wayland-plasma (3 sections): initial-setup GUI backend; SmechOS uses plasma-setup
+  - branding: added patch kde-settings-smechos.patch: removes Fedora branding and Fedora-specific defaults from the source tree (see the patch header)

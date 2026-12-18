@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/kde-settings
+branch: rawhide
+commit: 1571d03ff4132930e912a0c60bba039041bc0ad5
+committed: 2026-08-19T18:25:52-04:00
+subject: Ship plasmoidsetupscripts as regular files in fedoradark and fedoralight
