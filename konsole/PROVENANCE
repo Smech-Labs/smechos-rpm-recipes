@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: ee99666cbc537a849bd6bae654e6780f4785523d
+fedora-source:   https://src.fedoraproject.org/rpms/konsole (rawhide)
+dist:            .smech1
+delta:           vanilla
+changes:
+  - vanilla: dropped patch konsole-history_location_default.patch: Fedora change: scrollback in the cache location by default

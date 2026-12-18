@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/konsole
+branch: rawhide
+commit: ee99666cbc537a849bd6bae654e6780f4785523d
+committed: 2026-12-09T18:47:54-05:00
+subject: 26.12.0
