@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/plasma-discover
+branch: rawhide
+commit: 88b5488d7360e4e3595b39b714c978290f7cab9b
+committed: 2026-12-01T18:37:47-05:00
+subject: 6.8.4

@@ -1,0 +1,8 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: 88b5488d7360e4e3595b39b714c978290f7cab9b
+fedora-source:   https://src.fedoraproject.org/rpms/plasma-discover (rawhide)
+dist:            .smech1
+delta:           vanilla
+changes:
+  - vanilla: dropped patch discover-pk-refresh-timer.patch: Fedora change: PackageKit refresh every 12 h
+  - vanilla: dropped patch 0001-PackageKitBackend-always-return-highest-versioned-av.patch: Fedora workaround for its PackageKit backend; SmechOS replaces the backend with spk
