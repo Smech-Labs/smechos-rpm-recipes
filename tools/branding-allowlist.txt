@@ -1,0 +1,17 @@
+# Compatibility markers that are NOT branding. A finding whose text matches one of these regexes is kept
+# (reported as "allowed", never changed). One regular expression per line; # starts a comment.
+# Conditionals keyed on the distribution, which the compatibility contract keeps as they are:
+%\{\?(fedora|rhel|el\d+|epel)\}
+%if\s+0%\{\?(fedora|rhel|el\d+)
+%\{!\?(fedora|rhel)
+# Build tools and macros that define the build environment:
+redhat-rpm-config
+# The compatibility capabilities of the release package: software asks for these by name.
+^Provides:\s+system-(release|logos|backgrounds|release-product)
+^Provides:\s+(fedora-release|fedora-release-identity)\b
+# Requiring the generic capabilities is correct (SmechOS packages provide them):
+^(Build)?Requires:\s+system-(release|logos|backgrounds)
+# Version guards against old releases of Fedora's release packages (harmless; our provides satisfy them):
+^(Conflicts|Obsoletes):\s+(fedora|generic)-release
+# Rich dependencies that only apply to Fedora's server identity (never true on SmechOS):
+if\s+fedora-release-identity-

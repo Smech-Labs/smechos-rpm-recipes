@@ -1,0 +1,205 @@
+#!/usr/bin/env python3
+"""Apply SmechOS's changes (smechosify.json) to Fedora's recipes.
+
+Usage: smechosify.py <upstream-checkout> <recipes-checkout> [--commit] [--only pkg ...]
+
+For every package named in smechosify.json it copies Fedora's recipe from the upstream checkout into the
+recipes checkout, applies the edits, writes PROVENANCE, and checks that the edited spec still parses
+(rpmspec -P, compared with the original). With --commit each package becomes one commit.
+"""
+import json, os, re, shutil, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SECTION = re.compile(r"^%(package|description|prep|generate_buildrequires|conf|build|install|check|files|changelog|pre|post|preun|postun|pretrans|posttrans|preuntrans|postuntrans|triggerprein|triggerin|triggerun|triggerpostun|verifyscript|sepolicy|filetriggerin|filetriggerun|transfiletriggerin|transfiletriggerun)\b(.*)$")
+SUBPKG_KINDS = {"package", "description", "files", "pre", "post", "preun", "postun", "pretrans", "posttrans", "preuntrans", "postuntrans", "triggerprein", "triggerin", "triggerun", "triggerpostun", "verifyscript", "sepolicy"}
+
+
+def split_sections(lines):
+    secs, cur = [], ["header", "", []]
+    for l in lines:
+        m = SECTION.match(l)
+        if m:
+            secs.append(cur)
+            cur = [m.group(1), m.group(2).strip(), [l]]
+        else:
+            cur[2].append(l)
+    secs.append(cur)
+    return secs
+
+
+def subpackage_matches(main, kind, args, target):
+    toks = args.split()
+    name = None
+    if "-n" in toks and toks.index("-n") + 1 < len(toks):
+        name = toks[toks.index("-n") + 1]
+    else:
+        plain = [t for t in toks if not t.startswith("-")]
+        if plain:
+            name = main + "-" + plain[0]
+    return name is not None and (name == target or name == main + "-" + target)
+
+
+def balanced(lines):
+    depth = 0
+    for l in lines:
+        s = l.strip()
+        if re.match(r"^%(if|ifarch|ifnarch|ifos|ifnos)\b", s):
+            depth += 1
+        elif re.match(r"^%endif\b", s):
+            depth -= 1
+            if depth < 0:
+                return False
+    return depth == 0
+
+
+def drop_patch(lines, fname, specdir, pkg=""):
+    """Remove the PatchN line(s) naming fname and the %patch applications of that number."""
+    nums, out = [], []
+    for l in lines:
+        m = re.match(r"^Patch(\d*):\s*(\S.*?)\s*$", l)
+        if m and os.path.basename(m.group(2).replace("%{name}", pkg)) == fname:
+            nums.append(int(m.group(1) or 0))
+            continue
+        out.append(l)
+    if not nums:
+        return None
+    res = []
+    for l in out:
+        if any(re.match(r"^%patch\s*(-[A-Za-z]*\s+)*-P\s*" + str(n) + r"\b", l) or re.match(r"^%patch" + str(n) + r"\b", l) for n in nums):
+            continue
+        res.append(l)
+    return res
+
+
+def run_rpmspec(path):
+    r = subprocess.run(["rpmspec", "-P", path], capture_output=True, text=True)
+    return r.returncode, r.stdout
+
+
+def process(name, cfg, up, rc):
+    src, dst = os.path.join(up, name), os.path.join(rc, name)
+    if not os.path.isdir(src):
+        return None, ["%s: not in the upstream checkout" % name]
+    problems, changes = [], []
+    if os.path.isdir(dst):
+        shutil.rmtree(dst)
+    shutil.copytree(src, dst)
+    specname = name + ".spec" if os.path.exists(os.path.join(dst, name + ".spec")) else [f for f in os.listdir(dst) if f.endswith(".spec")][0]
+    spec = os.path.join(dst, specname)
+    orig = open(os.path.join(src, specname), errors="replace").read().split("\n")
+    lines = list(orig)
+    for fname, (cls, reason) in cfg["drop_patches"].get(name, {}).items():
+        new = drop_patch(lines, fname, dst, name)
+        if new is None:
+            problems.append("%s: patch %s is not in the spec any more" % (name, fname))
+            continue
+        lines = new
+        still = [l for l in lines if re.match(r"^Patch\d*:", l) and os.path.basename(l.split(":", 1)[1].strip().replace("%{name}", name)) == fname]
+        if not still and os.path.exists(os.path.join(dst, fname)):
+            os.remove(os.path.join(dst, fname))
+        changes.append((cls, "dropped patch %s: %s" % (fname, reason)))
+    for item in cfg["drop_lines"].get(name, []):
+        rx = re.compile(item["pattern"])
+        secs, kept, n = split_sections(lines), [], 0
+        out = []
+        for kind, args, body in secs:
+            if kind == "changelog":
+                out += body
+                continue
+            for l in body:
+                if not l.lstrip().startswith("#") and rx.search(l):
+                    n += 1
+                    continue
+                out.append(l)
+        if n == 0:
+            problems.append("%s: no line matches %r" % (name, item["pattern"]))
+        else:
+            changes.append((item["class"], "removed %d line(s) matching %s: %s" % (n, item["pattern"], item["reason"])))
+        lines = out
+    for item in cfg["remove_subpackages"].get(name, []):
+        secs, out, n = split_sections(lines), [], 0
+        for kind, args, body in secs:
+            if kind in SUBPKG_KINDS and subpackage_matches(name, kind, args, item["name"]):
+                n += 1
+                # Keep the conditional structure around the section (an empty %if block is valid) so that
+                # the %if/%endif lines still pair with the same neighbours; drop only the content.
+                out += [l for l in body if re.match(r"^\s*%(if|ifarch|ifnarch|ifos|ifnos|elif|else|endif)\b", l)]
+                continue
+            out += body
+        if n == 0:
+            problems.append("%s: subpackage %s not found" % (name, item["name"]))
+        else:
+            changes.append((item["class"], "removed subpackage %s (%d sections): %s" % (item["name"], n, item["reason"])))
+        lines = out
+    for fname, (cls, reason) in cfg["kept_patches"].get(name, {}).items():
+        if not any(re.match(r"^Patch\d*:", l) and os.path.basename(l.split(":", 1)[1].strip().replace("%{name}", name)) == fname for l in lines):
+            problems.append("%s: kept patch %s is not in the spec" % (name, fname))
+        changes.append((cls, "kept patch %s: %s" % (fname, reason)))
+    if not balanced(lines):
+        problems.append("%s: %%if/%%endif no longer balanced; not written" % name)
+        shutil.rmtree(dst)
+        return None, problems
+    open(spec, "w").write("\n".join(lines))
+    # The edited spec must parse as well as the original did.
+    code0, out0 = run_rpmspec(os.path.join(src, specname))
+    code1, out1 = run_rpmspec(spec)
+    if code0 == 0 and code1 != 0:
+        problems.append("%s: the edited spec no longer parses (rpmspec -P)" % name)
+    if code0 == 0 and code1 == 0:
+        for fname in cfg["drop_patches"].get(name, {}):
+            if fname in out1:
+                problems.append("%s: %s is still referenced after the edit" % (name, fname))
+    write_provenance(name, src, dst, changes)
+    return changes, problems
+
+
+def write_provenance(name, src, dst, changes):
+    rec = {}
+    p = os.path.join(src, "FEDORA-COMMIT")
+    if os.path.exists(p):
+        for l in open(p):
+            if ": " in l:
+                k, v = l.rstrip("\n").split(": ", 1)
+                rec[k] = v
+    classes = sorted({c for c, _ in changes if not c.startswith("kept")})
+    delta = sorted({c for c, t in changes if not t.startswith("kept patch")})
+    out = ["upstream-repo:   smechos-rpm-recipes-upstream-rebuild",
+           "upstream-commit: %s" % rec.get("commit", "unknown"),
+           "fedora-source:   %s (%s)" % (rec.get("repository", "unknown"), rec.get("branch", "rawhide")),
+           "dist:            .smech1",
+           "delta:           %s" % (", ".join(delta) or "none"),
+           "changes:"]
+    out += ["  - %s: %s" % (c, t) for c, t in changes]
+    open(os.path.join(dst, "PROVENANCE"), "w").write("\n".join(out) + "\n")
+
+
+def main():
+    if len(sys.argv) < 3:
+        sys.exit(__doc__)
+    up, rc = sys.argv[1], sys.argv[2]
+    cfg = json.load(open(os.path.join(HERE, "smechosify.json")))
+    only = sys.argv[sys.argv.index("--only") + 1:] if "--only" in sys.argv else None
+    names = sorted(set(cfg["drop_patches"]) | set(cfg["drop_lines"]) | set(cfg["remove_subpackages"]) | set(cfg["kept_patches"]))
+    if only:
+        names = [n for n in names if n in only]
+    bad = 0
+    for n in names:
+        changes, problems = process(n, cfg, up, rc)
+        for pr in problems:
+            print("PROBLEM:", pr)
+        if changes is None:
+            bad += 1
+            continue
+        if problems:
+            bad += 1
+        dropped = sum(1 for c, t in changes if not t.startswith("kept patch"))
+        print("%-22s %d change(s), %d kept patch(es)" % (n, dropped, len(changes) - dropped))
+        if "--commit" in sys.argv and not problems:
+            classes = sorted({c for c, t in changes if not t.startswith("kept patch")})
+            msg = "%s: SmechOS-ify (%s)\n\n%s\n\nAssisted-by: Claude Sonnet 5.5\nSigned-off-by: Smech <smech@smech.xyz>\n" % (n, ", ".join(classes), "\n".join("- %s: %s" % (c, t) for c, t in changes))
+            subprocess.run(["git", "-C", rc, "add", "--", n], check=True)
+            subprocess.run(["git", "-C", rc, "commit", "-q", "-m", msg], check=True)
+    sys.exit(1 if bad else 0)
+
+
+main()

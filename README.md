@@ -21,6 +21,10 @@ to `rolling-testing`; promotion to `rolling` follows the policy in the SmechOS d
 
 ## Layout
 
+This repository is an overlay on `smechos-rpm-recipes-upstream-rebuild`: a package is here only if SmechOS
+changes it or adds it. A package that is not here is built unmodified from the upstream-rebuild repository,
+unless it is named in `excluded.txt` (Fedora identity packages SmechOS does not ship).
+
 One directory per source package:
 
 ```
@@ -52,6 +56,7 @@ Every difference from Fedora's recipe falls into one class:
 | `build-fix` | Needed to build or run on our toolchain | Kept small and sent upstream (to Fedora or the project). |
 | `integration` | PAM, polkit, SDDM, SELinux and similar glue | Kept, documented, reviewed against Fedora's version each rebase. |
 | `version-source` | The source archive differs from Fedora's (for example vanilla KDE tarballs) | Recorded with the archive checksum. |
+| `vanilla` | A change Fedora or the Fedora KDE SIG made to upstream behavior (not artwork or names) | Dropped: SmechOS ships stock upstream behavior. |
 
 We do **not** change ABI or behavior that software built for Fedora or RHEL depends on. ABI and
 bug-for-bug compatibility with Fedora is a requirement of the promotion gate.
@@ -66,6 +71,13 @@ Reason:     why the change exists, in a sentence or two
 Upstream:   URL of the upstream report or patch, or "not applicable" (branding)
 Origin:     Fedora recipe commit it was derived from, or "SmechOS"
 ```
+
+## Tools
+
+`tools/scan-branding.py` scans a recipes checkout for Fedora branding, non-vanilla themes and Fedora KDE SIG
+changes (read-only). `tools/smechosify.py` applies the changes listed in `tools/smechosify.json` to Fedora's
+recipes, writes `PROVENANCE` for each package and checks that every edited spec still parses. The data file
+holds every change with its reason; nothing is edited by hand.
 
 ## Credits
 

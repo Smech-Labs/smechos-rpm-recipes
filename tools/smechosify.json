@@ -1,0 +1,75 @@
+{
+  "_comment": "What SmechOS changes in Fedora's recipes. Data, not code: every entry carries its reason, and the tool copies it into the package's PROVENANCE.",
+
+  "upstream_themes": [
+    "adwaita-icon-theme", "adwaita-icon-theme-legacy", "hicolor-icon-theme", "kf6-kiconthemes",
+    "ocean-sound-theme", "plasma-workspace-wallpapers", "sound-theme-freedesktop", "kf6-breeze-icons"
+  ],
+
+  "drop_patches": {
+    "k3b": {"prefer-wodim.patch": ["vanilla", "Fedora change: prefers wodim over upstream's choice"]},
+    "kf6-baloo": {"baloo-5.67.0-baloofile_config.patch": ["vanilla", "Fedora change to baloo_file configuration"]},
+    "kf6-kio": {"kio-no-help-protocol.patch": ["vanilla", "Fedora change: disables the help: protocol"]},
+    "kf6-sonnet": {"sonnet6-default-list.patch": ["vanilla", "Fedora change to Sonnet's default language list"]},
+    "konsole": {"konsole-history_location_default.patch": ["vanilla", "Fedora change: scrollback in the cache location by default"]},
+    "kwin": {"610e4f3b0fa4c97838f28c981321e8ec2068aef2.patch": ["vanilla", "upstream commit backported by Fedora; the stock tarball is used (revisit if the bug matters)"]},
+    "plasma-discover": {
+      "discover-pk-refresh-timer.patch": ["vanilla", "Fedora change: PackageKit refresh every 12 h"],
+      "0001-PackageKitBackend-always-return-highest-versioned-av.patch": ["vanilla", "Fedora workaround for its PackageKit backend; SmechOS replaces the backend with spk"]
+    },
+    "plasma-drkonqi": {"drkonqi-installdbgsymbols.patch": ["integration", "Fedora debuginfo installation flow (dnf); SmechOS ships no DNF"]},
+    "plasma-login-manager": {
+      "plasmalogin-environment_file.patch": ["vanilla", "Fedora-specific environment file handling"],
+      "plasmalogin-rpmostree-tmpfiles-hack.patch": ["vanilla", "Fedora Atomic (rpm-ostree) workaround"]
+    },
+    "plasma-setup": {
+      "plasma-setup-load-default-wallpaper.patch": ["branding", "loads Fedora's default wallpaper"],
+      "plasma-setup-select-fedora-lookandfeel.patch": ["branding", "selects Fedora's look-and-feel"]
+    },
+    "plasma-workspace": {
+      "plasma-workspace-5.27.80-enable-open-terminal-action.patch": ["vanilla", "Fedora KDE SIG behavior change"],
+      "plasma-workspace-5.27.80-enable-lock-logout-action.patch": ["vanilla", "Fedora KDE SIG behavior change"]
+    },
+    "sddm": {
+      "sddm-0.20.0-fedora_config.patch": ["branding", "Fedora's default SDDM configuration (theme and defaults)"],
+      "sddm-0.18.0-environment_file.patch": ["vanilla", "Fedora-specific environment file handling"],
+      "sddm-rpmostree-tmpfiles-hack.patch": ["vanilla", "Fedora Atomic (rpm-ostree) workaround"]
+    }
+  },
+
+  "kept_patches": {
+    "kpipewire": {"kpipewire-ffmpeg8.patch": ["build-fix", "needed to build against ffmpeg 8"]},
+    "qca": {"qca-qt6-pkgconfig.patch": ["build-fix", "installs qca2.pc for Qt 6, which dependents use"]},
+    "kdeplasma-addons": {"kdeplasma-addons-fix-metadata.diff": ["build-fix", "relaxes a Rust crate version so the package builds"]},
+    "kf6-kio": {"0001-Give-the-kuriikwsfiltereng_private-a-VERSION-and-SOV.patch": ["integration", "gives a private library a soname; keeps the ABI Fedora software expects"]},
+    "kquickimageeditor": {"68.patch": ["build-fix", "upstream merge request that fixes the build on ARM with SVE (needed for aarch64)"]}
+  },
+
+  "drop_lines": {
+    "kf6-breeze-icons": [
+      {"pattern": "^Requires:\\s+fedora-release-common", "class": "branding", "reason": "ties the icon theme to the Fedora release package"},
+      {"pattern": "^Supplements:.*fedora-release-kde", "class": "branding", "reason": "pulls the icon theme in for Fedora's KDE edition"}
+    ],
+    "plasma-desktop": [{"pattern": "desktop-backgrounds-compat", "class": "branding", "reason": "Fedora's wallpaper compatibility package; stock KDE wallpapers are used"}],
+    "sddm": [{"pattern": "desktop-backgrounds-compat", "class": "branding", "reason": "Fedora's wallpaper compatibility package; stock KDE wallpapers are used"}],
+    "plymouth": [{"pattern": "^Requires:\\s+fedora-logos-classic", "class": "branding", "reason": "Fedora's logo package; the boot splash runs without it"}],
+    "NetworkManager": [
+      {"pattern": "20-connectivity-fedora\\.conf", "class": "branding", "reason": "connectivity check against Fedora's servers"}
+    ]
+  },
+
+  "remove_subpackages": {
+    "NetworkManager": [{"name": "config-connectivity-fedora", "class": "branding", "reason": "checks connectivity against Fedora's servers"}]
+  },
+
+  "excluded": {
+    "fedora-logos": "Fedora artwork",
+    "f45-backgrounds": "Fedora wallpapers",
+    "desktop-backgrounds": "Fedora wallpapers and their compatibility package; stock KDE wallpapers are used",
+    "fedora-flathub-remote": "Fedora's Flathub remote and workstation defaults",
+    "fedora-third-party": "Fedora's third-party repository handling",
+    "fedora-third-party-repos": "Fedora's third-party repository files",
+    "fedora-repos": "Fedora's repository definitions and keys; SmechOS repositories are configured in spk",
+    "fedora-release": "replaced by smechos-release"
+  }
+}

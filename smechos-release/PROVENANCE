@@ -1,0 +1,12 @@
+upstream-repo:   none
+origin:          SmechOS (new package)
+dist:            .smech1
+delta:           branding
+changes:
+  - branding: new package replacing fedora-release, fedora-release-common and fedora-release-identity-*; no artwork, no variant
+  - integration: provides system-release, system-release(releasever), and the fedora-release compatibility capabilities
+  - integration: ships macros.dist with %dist .smech1 and the %fedora / %fc46 compatibility macros
+open:
+  - whether /etc/fedora-release and /etc/redhat-release compatibility files are needed
+  - a real home URL and support URLs for os-release
+  - build check: the first build runs in a Fedora buildroot (so %dist is .fc46 until it is rebuilt by SmechOS)
