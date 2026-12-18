@@ -2,9 +2,10 @@ upstream-repo:   smechos-rpm-recipes-upstream-rebuild
 upstream-commit: 6e03c61021cc5d077a3b73a24b691c181e7f1305
 fedora-source:   https://src.fedoraproject.org/rpms/plasma-workspace (rawhide)
 dist:            .smech1
-delta:           branding, vanilla
+delta:           branding, integration, vanilla
 changes:
   - vanilla: dropped patch plasma-workspace-5.27.80-enable-open-terminal-action.patch: Fedora KDE SIG behavior change
   - vanilla: dropped patch plasma-workspace-5.27.80-enable-lock-logout-action.patch: Fedora KDE SIG behavior change
   - branding: removed 1 line(s) matching ^Requires:\s+plasma-lookandfeel-fedora: makes Fedora's look-and-feel the default; stock Plasma defaults to Breeze
   - branding: removed subpackage plasma-lookandfeel-fedora (3 sections): Fedora look-and-feel for Plasma
+  - integration: removed subpackage sddm-wayland-plasma (3 sections): SDDM greeter configuration; SmechOS uses Plasma Login Manager, not SDDM

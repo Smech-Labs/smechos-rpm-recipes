@@ -362,25 +362,8 @@ BuildArch: noarch
 Documentation and user manuals for %{name}.
 
 
-%package -n sddm-wayland-plasma
-Summary:        Plasma Wayland SDDM greeter configuration
-Provides:       sddm-greeter-displayserver
-Conflicts:      sddm-greeter-displayserver
-Requires:       kwin-wayland
-Requires:       layer-shell-qt
-Requires:       plasma-keyboard
-Supplements:    (sddm and plasma-workspace)
 %if ! (0%{?fedora} && 0%{?fedora} < 38)
-# Replace sddm-x11 with sddm-wayland-plasma
-## N.B.: If sddm gets updated in F36/F37, this will need to be bumped
-Obsoletes:      sddm-x11 < 0.19.0^git20230404.e652433-2
 %endif
-BuildArch:      noarch
-
-%description -n sddm-wayland-plasma
-This package contains configuration and dependencies for SDDM
-to use KWin for the Wayland compositor for the greeter.
-
 %prep
 %autosetup -p1
 
@@ -638,9 +621,6 @@ fi
 %{_datadir}/dbus-1/interfaces/*.xml
 %{_includedir}/klookandfeel/
 %{_libdir}/libklookandfeel.so
-
-%files -n sddm-wayland-plasma
-%{_prefix}/lib/sddm/sddm.conf.d/plasma-wayland.conf
 
 %changelog
 * Tue Dec 08 2026 Jan Grulich <jgrulich@redhat.com> - 6.8.4-2
