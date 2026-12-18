@@ -5,3 +5,4 @@ dist:            .smech1
 delta:           branding
 changes:
   - branding: removed 1 line(s) matching ^Requires:\s+fedora-logos-classic: Fedora's logo package; the boot splash runs without it
+  - branding: removed subpackage theme-charge (4 sections): boot theme built around Fedora's logo

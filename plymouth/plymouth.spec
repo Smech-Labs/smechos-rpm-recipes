@@ -154,17 +154,7 @@ short, fast one-shot animation.
 
 # Don't build charge theme in ELN/RHEL as it's Fedora specific
 %if ! 0%{?rhel}
-%package theme-charge
-Summary: Plymouth "Charge" plugin
-Requires: %{name}-plugin-two-step = %{version}-%{release}
-Requires(post): plymouth-scripts
-
-%description theme-charge
-This package contains the "charge" boot splash theme for
-Plymouth. It features the shadowy hull of a Fedora logo charge up and
-and finally burst into full form.
 %endif
-
 %package theme-fade-in
 Summary: Plymouth "Fade-In" theme
 Requires: %{name}-plugin-fade-throbber = %{version}-%{release}
@@ -268,15 +258,7 @@ rm -rf $RPM_BUILD_ROOT%{_datadir}/plymouth/themes/glow
 %ldconfig_scriptlets graphics-libs
 
 %if ! 0%{?rhel}
-%postun theme-charge
-export PLYMOUTH_PLUGIN_PATH=%{_libdir}/plymouth/
-if [ $1 -eq 0 ]; then
-    if [ "$(%{_sbindir}/plymouth-set-default-theme)" == "charge" ]; then
-        %{_sbindir}/plymouth-set-default-theme --reset
-    fi
-fi
 %endif
-
 %postun theme-fade-in
 export PLYMOUTH_PLUGIN_PATH=%{_libdir}/plymouth/
 if [ $1 -eq 0 ]; then
@@ -394,10 +376,7 @@ fi
 %{_libdir}/plymouth/two-step.so
 
 %if ! 0%{?rhel}
-%files theme-charge
-%{_datadir}/plymouth/themes/charge
 %endif
-
 %files theme-fade-in
 %{_datadir}/plymouth/themes/fade-in
 
