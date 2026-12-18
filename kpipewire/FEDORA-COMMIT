@@ -1,5 +1,0 @@
-repository: https://src.fedoraproject.org/rpms/kpipewire
-branch: rawhide
-commit: baec810954b516c2e5ba8ca668814e445fd53814
-committed: 2026-12-08T14:00:22+01:00
-subject: Rebuild (qt6)

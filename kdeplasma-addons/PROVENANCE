@@ -1,7 +1,0 @@
-upstream-repo:   smechos-rpm-recipes-upstream-rebuild
-upstream-commit: 699644142b224cecd9c53bc6fedc9a227d76940b
-fedora-source:   https://src.fedoraproject.org/rpms/kdeplasma-addons (rawhide)
-dist:            .smech1
-delta:           none
-changes:
-  - build-fix: kept patch kdeplasma-addons-fix-metadata.diff: relaxes a Rust crate version so the package builds

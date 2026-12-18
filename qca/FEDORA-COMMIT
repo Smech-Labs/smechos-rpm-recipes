@@ -1,5 +1,0 @@
-repository: https://src.fedoraproject.org/rpms/qca
-branch: rawhide
-commit: adaf4d2ad5117823cb81519ba51458209b993837
-committed: 2026-08-28T18:49:43-04:00
-subject: 2.3.12

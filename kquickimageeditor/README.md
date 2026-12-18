@@ -1,3 +1,0 @@
-# kquickimageeditor
-
-The kquickimageeditor package

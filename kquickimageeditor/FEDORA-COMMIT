@@ -1,5 +1,0 @@
-repository: https://src.fedoraproject.org/rpms/kquickimageeditor
-branch: rawhide
-commit: 5e8f9b61ff2effa3fae20b4eac221bb4657d55a4
-committed: 2026-10-23T09:20:43+02:00
-subject: Rebuild (qt6)

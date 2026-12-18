@@ -1,7 +1,0 @@
-upstream-repo:   smechos-rpm-recipes-upstream-rebuild
-upstream-commit: adaf4d2ad5117823cb81519ba51458209b993837
-fedora-source:   https://src.fedoraproject.org/rpms/qca (rawhide)
-dist:            .smech1
-delta:           none
-changes:
-  - build-fix: kept patch qca-qt6-pkgconfig.patch: installs qca2.pc for Qt 6, which dependents use

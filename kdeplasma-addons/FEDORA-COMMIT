@@ -1,5 +1,0 @@
-repository: https://src.fedoraproject.org/rpms/kdeplasma-addons
-branch: rawhide
-commit: 699644142b224cecd9c53bc6fedc9a227d76940b
-committed: 2026-12-08T13:59:34+01:00
-subject: Rebuild (qt6)
