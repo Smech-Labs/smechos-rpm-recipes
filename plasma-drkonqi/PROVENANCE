@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: ddf945bb650482cec10aaed4ac5cab714b4bbd69
+fedora-source:   https://src.fedoraproject.org/rpms/plasma-drkonqi (rawhide)
+dist:            .smech1
+delta:           integration
+changes:
+  - integration: dropped patch drkonqi-installdbgsymbols.patch: Fedora debuginfo installation flow (dnf); SmechOS ships no DNF
