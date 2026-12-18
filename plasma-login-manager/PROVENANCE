@@ -1,0 +1,8 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: 58e24bb8cb716e881ecfbef5ab5fa6d9f2b44cba
+fedora-source:   https://src.fedoraproject.org/rpms/plasma-login-manager (rawhide)
+dist:            .smech1
+delta:           vanilla
+changes:
+  - vanilla: dropped patch plasmalogin-environment_file.patch: Fedora-specific environment file handling
+  - vanilla: dropped patch plasmalogin-rpmostree-tmpfiles-hack.patch: Fedora Atomic (rpm-ostree) workaround
