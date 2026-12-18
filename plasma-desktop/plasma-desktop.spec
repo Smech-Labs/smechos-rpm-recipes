@@ -215,30 +215,6 @@ BuildArch: noarch
 %{summary}.
 
 
-%package -n sddm-breeze
-Summary:        SDDM breeze theme
-Requires:       kde-settings-sddm
-# upgrade path, when sddm-breeze was split out
-Obsoletes: plasma-workspace < 5.3.2-8
-# theme files from breeze plasma
-Requires:       libplasma
-# QML imports:
-# QtQuick.VirtualKeyboard
-Requires:       qt6-qtvirtualkeyboard
-# QML imports:
-# org.kde.plasma.breeze.components
-# org.kde.plasma.*
-# The dependency is with 3 version numbers due to upstream occasional respins containing an etra number (i.e: 6.0.5.1)
-Requires:       plasma-workspace >= %{maj_ver_kf6}.%{min_ver_kf6}
-# /usr/share/backgrounds/default.{jxl,png}
-# for jxl support
-Requires:       kf6-kimageformats
-BuildArch: noarch
-
-%description -n sddm-breeze
-%{summary}.
-
-
 %prep
 %autosetup -a 20 -p1
 
@@ -333,11 +309,6 @@ desktop-file-validate %{buildroot}/%{_datadir}/applications/kaccess.desktop
 %{_libdir}/libkglobalaccelmodel.so.6
 %{_libdir}/libkglobalaccelmodel.so.%{version}
 %{_kf6_qtplugindir}/plasma/applets/org.kde.*.so
-
-
-%files -n sddm-breeze
-%{_datadir}/sddm/themes/breeze/
-%{_datadir}/sddm/themes/01-breeze-fedora/
 
 
 %if 0%{?scim}
