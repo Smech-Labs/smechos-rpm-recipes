@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: 43a0444ca3efc32f8ae0e20ebdf55f391aaea7cb
+fedora-source:   https://src.fedoraproject.org/rpms/kf6-baloo (rawhide)
+dist:            .smech1
+delta:           vanilla
+changes:
+  - vanilla: dropped patch baloo-5.67.0-baloofile_config.patch: Fedora change to baloo_file configuration

@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/kf6-baloo
+branch: rawhide
+commit: 43a0444ca3efc32f8ae0e20ebdf55f391aaea7cb
+committed: 2026-12-05T11:01:14-05:00
+subject: 6.33.0
