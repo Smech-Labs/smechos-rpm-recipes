@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/kwin
+branch: rawhide
+commit: c54ba7842f454361f34fd502a3b9fce357defa8a
+committed: 2026-12-15T16:17:10-05:00
+subject: [PATCH] ignore screencast views for primary view selection

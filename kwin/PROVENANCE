@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: c54ba7842f454361f34fd502a3b9fce357defa8a
+fedora-source:   https://src.fedoraproject.org/rpms/kwin (rawhide)
+dist:            .smech1
+delta:           vanilla
+changes:
+  - vanilla: dropped patch 610e4f3b0fa4c97838f28c981321e8ec2068aef2.patch: upstream commit backported by Fedora; the stock tarball is used (revisit if the bug matters)
