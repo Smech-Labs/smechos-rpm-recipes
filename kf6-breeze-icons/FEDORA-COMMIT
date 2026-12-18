@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/kf6-breeze-icons
+branch: rawhide
+commit: cee52af129b60a2292d6308c0f4523bfd2437a0f
+committed: 2026-12-05T11:01:35-05:00
+subject: 6.33.0

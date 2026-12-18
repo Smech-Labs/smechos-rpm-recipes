@@ -1,0 +1,8 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: cee52af129b60a2292d6308c0f4523bfd2437a0f
+fedora-source:   https://src.fedoraproject.org/rpms/kf6-breeze-icons (rawhide)
+dist:            .smech1
+delta:           branding
+changes:
+  - branding: removed 1 line(s) matching ^Requires:\s+fedora-release-common: ties the icon theme to the Fedora release package
+  - branding: removed 1 line(s) matching ^Supplements:.*fedora-release-kde: pulls the icon theme in for Fedora's KDE edition
