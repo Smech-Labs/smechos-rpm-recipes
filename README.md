@@ -73,6 +73,8 @@ The recipes originate from the Fedora Project's package repositories and the Fed
 upstream projects they package. See `CREDITS.md`. Recipes keep their original licenses; Fedora's spec files
 are MIT-licensed, and so are our changes to them unless a file says otherwise.
 
-## Contributing
+## Contributions
 
-Sign off your commits (`git commit -s`), see `DCO.md`. Commit messages say which package and which class.
+This repository is public to read, but development is closed until SmechOS RC5 is released: outside
+contributions (pull requests, patches, issues) are not being accepted for now. Commits by the maintainers are
+signed off (`git commit -s`, see `DCO.md`) and say which package and which class of change they make.
