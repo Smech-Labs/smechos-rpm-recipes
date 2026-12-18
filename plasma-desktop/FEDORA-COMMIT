@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/plasma-desktop
+branch: rawhide
+commit: 2cf09f1ea0fc7a5d88caa09713b6aec4c662fb05
+committed: 2026-12-15T07:18:17-08:00
+subject: Cleanup X BuildRequires

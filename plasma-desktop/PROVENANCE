@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: 2cf09f1ea0fc7a5d88caa09713b6aec4c662fb05
+fedora-source:   https://src.fedoraproject.org/rpms/plasma-desktop (rawhide)
+dist:            .smech1
+delta:           branding
+changes:
+  - branding: removed 2 line(s) matching desktop-backgrounds-compat: Fedora's wallpaper compatibility package; stock KDE wallpapers are used
