@@ -1,0 +1,8 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: 6bd976aa65efa13bbb26f2a0ac4c3d8dae620387
+fedora-source:   https://src.fedoraproject.org/rpms/plasma-setup (rawhide)
+dist:            .smech1
+delta:           branding
+changes:
+  - branding: dropped patch plasma-setup-load-default-wallpaper.patch: loads Fedora's default wallpaper
+  - branding: dropped patch plasma-setup-select-fedora-lookandfeel.patch: selects Fedora's look-and-feel
