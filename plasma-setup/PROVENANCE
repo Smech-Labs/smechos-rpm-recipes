@@ -6,3 +6,4 @@ delta:           branding
 changes:
   - branding: dropped patch plasma-setup-load-default-wallpaper.patch: loads Fedora's default wallpaper
   - branding: dropped patch plasma-setup-select-fedora-lookandfeel.patch: selects Fedora's look-and-feel
+  - branding: removed 1 line(s) matching ^Requires:\s+plasma-lookandfeel-fedora: requires Fedora's look-and-feel
