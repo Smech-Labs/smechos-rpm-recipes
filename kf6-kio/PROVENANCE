@@ -1,0 +1,8 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: 197a53e7bd647147cd223f37afe5e134a4d8b534
+fedora-source:   https://src.fedoraproject.org/rpms/kf6-kio (rawhide)
+dist:            .smech1
+delta:           vanilla
+changes:
+  - vanilla: dropped patch kio-no-help-protocol.patch: Fedora change: disables the help: protocol
+  - integration: kept patch 0001-Give-the-kuriikwsfiltereng_private-a-VERSION-and-SOV.patch: gives a private library a soname; keeps the ABI Fedora software expects

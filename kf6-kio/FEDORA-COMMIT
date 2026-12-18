@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/kf6-kio
+branch: rawhide
+commit: 197a53e7bd647147cd223f37afe5e134a4d8b534
+committed: 2026-12-08T10:52:02+01:00
+subject: Rebuild (qt6)
