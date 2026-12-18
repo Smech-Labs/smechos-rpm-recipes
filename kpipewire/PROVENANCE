@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: baec810954b516c2e5ba8ca668814e445fd53814
+fedora-source:   https://src.fedoraproject.org/rpms/kpipewire (rawhide)
+dist:            .smech1
+delta:           none
+changes:
+  - build-fix: kept patch kpipewire-ffmpeg8.patch: needed to build against ffmpeg 8
