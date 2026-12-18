@@ -1,0 +1,4 @@
+upstream-repo:   none (SmechOS original)
+dist:            .smech1
+delta:           integration
+notes:           Stage 0 helper. Sets %dist in Fedora build roots (Copr) without replacing fedora-release.

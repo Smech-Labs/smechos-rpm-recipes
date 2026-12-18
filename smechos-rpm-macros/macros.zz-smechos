@@ -1,0 +1,2 @@
+# SmechOS dist tag. Loaded after Fedora's macros.dist, so it wins.
+%dist .smech1
