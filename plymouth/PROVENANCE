@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: 3b3472c81f7e8de48c159ab13b453ffb6ebf04f9
+fedora-source:   https://src.fedoraproject.org/rpms/plymouth (rawhide)
+dist:            .smech1
+delta:           branding
+changes:
+  - branding: removed 1 line(s) matching ^Requires:\s+fedora-logos-classic: Fedora's logo package; the boot splash runs without it

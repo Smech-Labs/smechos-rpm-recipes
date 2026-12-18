@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/plymouth
+branch: rawhide
+commit: 3b3472c81f7e8de48c159ab13b453ffb6ebf04f9
+committed: 2026-10-10T07:57:35-04:00
+subject: rebuild
