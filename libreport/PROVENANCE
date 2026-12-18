@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: aa00d1c849b08cdcfdaee4fb84a28970e75bce40
+fedora-source:   https://src.fedoraproject.org/rpms/libreport (rawhide)
+dist:            .smech1
+delta:           branding
+changes:
+  - branding: removed subpackage fedora (3 sections): default configuration for reporting bugs through Fedora infrastructure

@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/libreport
+branch: rawhide
+commit: aa00d1c849b08cdcfdaee4fb84a28970e75bce40
+committed: 2026-09-10T23:45:27+02:00
+subject: Rebuilt for libxml-2.5.4
