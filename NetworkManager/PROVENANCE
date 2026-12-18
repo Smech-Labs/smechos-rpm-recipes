@@ -1,0 +1,8 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: d4986e6228c8e206732c9bb29acf1805deec8382
+fedora-source:   https://src.fedoraproject.org/rpms/NetworkManager (rawhide)
+dist:            .smech1
+delta:           branding
+changes:
+  - branding: removed 2 line(s) matching 20-connectivity-fedora\.conf: connectivity check against Fedora's servers
+  - branding: removed subpackage config-connectivity-fedora (3 sections): checks connectivity against Fedora's servers

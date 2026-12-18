@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/NetworkManager
+branch: rawhide
+commit: d4986e6228c8e206732c9bb29acf1805deec8382
+committed: 2026-12-17T16:36:03+01:00
+subject: Fix security issues
