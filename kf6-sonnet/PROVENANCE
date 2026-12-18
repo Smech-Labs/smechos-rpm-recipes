@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: dac3dff9827f3500e8b1eb15d4ad0d37c5e2ed53
+fedora-source:   https://src.fedoraproject.org/rpms/kf6-sonnet (rawhide)
+dist:            .smech1
+delta:           vanilla
+changes:
+  - vanilla: dropped patch sonnet6-default-list.patch: Fedora change to Sonnet's default language list

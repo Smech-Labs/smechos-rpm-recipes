@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/kf6-sonnet
+branch: rawhide
+commit: dac3dff9827f3500e8b1eb15d4ad0d37c5e2ed53
+committed: 2026-12-05T11:09:53-05:00
+subject: 6.33.0
