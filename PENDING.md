@@ -20,3 +20,9 @@ These are known and not done yet.
    parses. A build is the real test, especially for the packages that lost patches.
 6. **Unreferenced files.** Some recipes (for example `plasma-workspace`) contain patch files that Fedora left in
    the directory without applying them. They are unchanged and harmless.
+7. **Login manager.** SmechOS uses Plasma Login Manager, not SDDM. `sddm` is excluded, and the SDDM-only
+   subpackages `sddm-breeze` and `sddm-wayland-plasma` are removed. `kde-settings` still has an `sddm`
+   subpackage (it requires `sddm`) and `plasma-login-manager` requires `kde-settings-plasma`; both are decided
+   when `kde-settings` is stripped (item 1). Fedora's two patches to `plasma-login-manager` (environment file
+   handling and an rpm-ostree workaround) were dropped; check at the first login test that the session
+   environment still comes up.

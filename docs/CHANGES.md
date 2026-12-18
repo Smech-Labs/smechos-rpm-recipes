@@ -13,16 +13,15 @@ Generated from the overlay in this repository. Every change is also recorded in 
 | `konsole` | vanilla | 1 |
 | `kwin` | vanilla | 1 |
 | `libreport` | branding | 1 |
-| `plasma-desktop` | branding | 1 |
+| `plasma-desktop` | branding, integration | 2 |
 | `plasma-discover` | branding, vanilla | 3 |
 | `plasma-drkonqi` | integration | 1 |
 | `plasma-login-manager` | vanilla | 2 |
 | `plasma-setup` | branding | 3 |
-| `plasma-workspace` | branding, vanilla | 4 |
+| `plasma-workspace` | branding, integration, vanilla | 5 |
 | `plymouth` | branding | 2 |
-| `sddm` | branding, vanilla | 4 |
 | `smechos-release` | branding | 6 |
 
-Excluded (Fedora identity packages SmechOS does not ship): fedora-logos f45-backgrounds desktop-backgrounds fedora-flathub-remote fedora-third-party fedora-third-party-repos fedora-repos fedora-release 
+Excluded (not built or shipped): fedora-logos f45-backgrounds desktop-backgrounds fedora-flathub-remote fedora-third-party fedora-third-party-repos fedora-repos fedora-release sddm 
 
-Scan of the merged tree (upstream plus overlay minus excluded): Packages scanned: 977. KDE-sourced: 204.
+Scan of the merged tree (upstream plus overlay minus excluded): Packages scanned: 976. KDE-sourced: 204.
