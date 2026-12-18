@@ -27,15 +27,16 @@ def split_sections(lines):
     return secs
 
 
-def subpackage_matches(main, kind, args, target):
+def subpackage_name(main, args):
     toks = args.split()
-    name = None
     if "-n" in toks and toks.index("-n") + 1 < len(toks):
-        name = toks[toks.index("-n") + 1]
-    else:
-        plain = [t for t in toks if not t.startswith("-")]
-        if plain:
-            name = main + "-" + plain[0]
+        return toks[toks.index("-n") + 1]
+    plain = [t for t in toks if not t.startswith("-")]
+    return main + "-" + plain[0] if plain else None
+
+
+def subpackage_matches(main, kind, args, target):
+    name = subpackage_name(main, args)
     return name is not None and (name == target or name == main + "-" + target)
 
 
@@ -118,9 +119,11 @@ def process(name, cfg, up, rc):
         lines = out
     for item in cfg["remove_subpackages"].get(name, []):
         secs, out, n = split_sections(lines), [], 0
+        removed_names = set()
         for kind, args, body in secs:
             if kind in SUBPKG_KINDS and subpackage_matches(name, kind, args, item["name"]):
                 n += 1
+                removed_names.add(subpackage_name(name, args))
                 # Keep the conditional structure around the section (an empty %if block is valid) so that
                 # the %if/%endif lines still pair with the same neighbours; drop only the content.
                 out += [l for l in body if re.match(r"^\s*%(if|ifarch|ifnarch|ifos|ifnos|elif|else|endif)\b", l)]
@@ -131,6 +134,15 @@ def process(name, cfg, up, rc):
         else:
             changes.append((item["class"], "removed subpackage %s (%d sections): %s" % (item["name"], n, item["reason"])))
         lines = out
+        # Nothing left in the spec may still point at the removed subpackage.
+        for rn in removed_names:
+            rx = re.compile(r"(?<![\w.+-])" + re.escape(rn) + r"(?![\w.+-])")
+            in_changelog = False
+            for l in lines:
+                if l.startswith("%changelog"):
+                    in_changelog = True
+                if not in_changelog and not l.lstrip().startswith("#") and rx.search(l):
+                    problems.append("%s: still refers to the removed subpackage %s: %s" % (name, rn, l.strip()[:90]))
     for fname, (cls, reason) in cfg["kept_patches"].get(name, {}).items():
         if not any(re.match(r"^Patch\d*:", l) and os.path.basename(l.split(":", 1)[1].strip().replace("%{name}", name)) == fname for l in lines):
             problems.append("%s: kept patch %s is not in the spec" % (name, fname))
@@ -149,6 +161,11 @@ def process(name, cfg, up, rc):
         for fname in cfg["drop_patches"].get(name, {}):
             if fname in out1:
                 problems.append("%s: %s is still referenced after the edit" % (name, fname))
+    if not any(not t.startswith("kept patch") for c, t in changes):
+        # Nothing was changed (only notes about patches that stay): the recipe is identical to Fedora's,
+        # so it does not belong in the overlay.
+        shutil.rmtree(dst)
+        return [], problems
     write_provenance(name, src, dst, changes)
     return changes, problems
 
@@ -193,12 +210,16 @@ def main():
         if problems:
             bad += 1
         dropped = sum(1 for c, t in changes if not t.startswith("kept patch"))
+        if not changes or dropped == 0:
+            print("%-22s unchanged (only kept patches); not in the overlay" % n)
+            continue
         print("%-22s %d change(s), %d kept patch(es)" % (n, dropped, len(changes) - dropped))
         if "--commit" in sys.argv and not problems:
             classes = sorted({c for c, t in changes if not t.startswith("kept patch")})
             msg = "%s: SmechOS-ify (%s)\n\n%s\n\nAssisted-by: Claude Sonnet 5.5\nSigned-off-by: Smech <smech@smech.xyz>\n" % (n, ", ".join(classes), "\n".join("- %s: %s" % (c, t) for c, t in changes))
             subprocess.run(["git", "-C", rc, "add", "--", n], check=True)
-            subprocess.run(["git", "-C", rc, "commit", "-q", "-m", msg], check=True)
+            if subprocess.run(["git", "-C", rc, "diff", "--cached", "--quiet"]).returncode != 0:
+                subprocess.run(["git", "-C", rc, "commit", "-q", "-m", msg], check=True)
     sys.exit(1 if bad else 0)
 
 
