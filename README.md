@@ -1,6 +1,6 @@
 # smechos-rpm-recipes
 
-The RPM recipes (spec files, patches, sources lists) that SmechOS builds. SmechOS is a permanent fork of
+The RPM recipes (spec files, patches, sources lists) that SmechOS builds. SmechOS is a fork of
 Fedora Rawhide: we rebuild Fedora's source packages with a small, documented delta. This repository holds
 the recipes **with** that delta. The unmodified Fedora recipes live in
 [smechos-rpm-recipes-upstream-rebuild](https://github.com/Smech-Labs/smechos-rpm-recipes-upstream-rebuild);
