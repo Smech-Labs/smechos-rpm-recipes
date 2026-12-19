@@ -1,0 +1,2345 @@
+diff -ruN a/libdiscover/backends/CMakeLists.txt b/libdiscover/backends/CMakeLists.txt
+--- a/libdiscover/backends/CMakeLists.txt	2026-12-01 09:41:46.000000000 +0200
++++ b/libdiscover/backends/CMakeLists.txt	2026-12-19 07:55:34.428326548 +0200
+@@ -102,3 +102,8 @@
+ if(BUILD_AlpineApkBackend AND ApkQt_FOUND)
+     add_subdirectory(AlpineApkBackend)
+ endif()
++
++option(BUILD_SpkBackend "Build the SmechOS spk backend" ON)
++if (BUILD_SpkBackend AND AppStreamQt_FOUND)
++    add_subdirectory(SpkBackend)
++endif()
+diff -ruN a/libdiscover/backends/SpkBackend/CMakeLists.txt b/libdiscover/backends/SpkBackend/CMakeLists.txt
+--- a/libdiscover/backends/SpkBackend/CMakeLists.txt	1970-01-01 03:00:00.000000000 +0300
++++ b/libdiscover/backends/SpkBackend/CMakeLists.txt	2026-12-19 07:55:34.372215280 +0200
+@@ -0,0 +1,58 @@
++# SPDX-FileCopyrightText: 2026 Smech Labs contributors
++# SPDX-License-Identifier: BSD-3-Clause
++
++find_package(KF6Auth CONFIG REQUIRED)
++
++set(spkbackend_SRCS
++    SpkAuthActionFactory.cpp
++    SpkAuthActionFactory.h
++    SpkBackend.cpp
++    SpkBackend.h
++    SpkResource.cpp
++    SpkResource.h
++    SpkReviewsBackend.cpp
++    SpkReviewsBackend.h
++    SpkRunner.h
++    SpkTransaction.cpp
++    SpkTransaction.h
++    SpkUpdater.cpp
++    SpkUpdater.h
++)
++
++ecm_qt_declare_logging_category(
++    spkbackend_SRCS
++    HEADER spk_backend_logging.h
++    IDENTIFIER LOG_SPK
++    CATEGORY_NAME org.kde.plasma.discover.spk
++    DEFAULT_SEVERITY Debug
++)
++
++add_library(spk-backend MODULE ${spkbackend_SRCS})
++
++target_link_libraries(spk-backend
++    PRIVATE
++        Qt::Core
++        Qt::Widgets
++        Qt::Concurrent
++        KF6::AuthCore
++        KF6::ConfigCore
++        KF6::CoreAddons
++        KF6::I18n
++        Discover::Common
++        AppStreamQt
++)
++
++# KAuth helper: runs spk as root on behalf of the user (after polkit asks)
++add_executable(spk_kauth_helper SpkAuthHelper.cpp SpkAuthHelper.h)
++target_link_libraries(spk_kauth_helper
++    Qt::Core
++    KF6::AuthCore
++)
++
++kauth_install_actions(org.kde.discover.spkbackend org.kde.discover.spkbackend.actions)
++kauth_install_helper_files(spk_kauth_helper org.kde.discover.spkbackend root)
++
++install(TARGETS spk-backend DESTINATION ${KDE_INSTALL_PLUGINDIR}/discover)
++# Discover reads the application categories from <backend name>-categories.xml (copy of the PackageKit one)
++install(FILES spk-backend-categories.xml DESTINATION ${KDE_INSTALL_DATADIR}/libdiscover/categories)
++install(TARGETS spk_kauth_helper DESTINATION ${KAUTH_HELPER_INSTALL_DIR})
+diff -ruN a/libdiscover/backends/SpkBackend/SpkAuthActionFactory.cpp b/libdiscover/backends/SpkBackend/SpkAuthActionFactory.cpp
+--- a/libdiscover/backends/SpkBackend/SpkAuthActionFactory.cpp	1970-01-01 03:00:00.000000000 +0300
++++ b/libdiscover/backends/SpkBackend/SpkAuthActionFactory.cpp	2026-12-19 07:55:33.768356083 +0200
+@@ -0,0 +1,62 @@
++/*
++ *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
++ *   SPDX-FileCopyrightText: 2026 Smech Labs contributors
++ *
++ *   SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
++ */
++
++#include "SpkAuthActionFactory.h"
++#include "spk_backend_logging.h"
++
++#include <KAuth/Action>
++#include <KLocalizedString>
++
++namespace ActionFactory
++{
++static KAuth::Action makeAction(const QString &what, int timeoutMs)
++{
++    KAuth::Action action(QStringLiteral("org.kde.discover.spkbackend.pkgmgmt"));
++    action.setHelperId(QStringLiteral("org.kde.discover.spkbackend"));
++    if (!action.isValid()) {
++        qCWarning(LOG_SPK) << "the KAuth action is not valid";
++        return action;
++    }
++    static const KAuth::Action::DetailsMap details{{KAuth::Action::AuthDetail::DetailMessage, i18n("Package management")}};
++    action.setDetailsV2(details);
++    action.setTimeout(timeoutMs);
++    action.addArgument(QLatin1String("pkgAction"), what);
++    return action;
++}
++
++KAuth::ExecuteJob *createUpdateAction()
++{
++    KAuth::Action action = makeAction(QStringLiteral("update"), 5 * 60 * 1000);
++    return action.isValid() ? action.execute() : nullptr;
++}
++
++KAuth::ExecuteJob *createUpgradeAction()
++{
++    KAuth::Action action = makeAction(QStringLiteral("upgrade"), 3 * 60 * 60 * 1000);
++    return action.isValid() ? action.execute() : nullptr;
++}
++
++KAuth::ExecuteJob *createInstallAction(const QString &pkgName)
++{
++    KAuth::Action action = makeAction(QStringLiteral("install"), 60 * 60 * 1000);
++    if (!action.isValid()) {
++        return nullptr;
++    }
++    action.addArgument(QLatin1String("pkgName"), pkgName);
++    return action.execute();
++}
++
++KAuth::ExecuteJob *createRemoveAction(const QString &pkgName)
++{
++    KAuth::Action action = makeAction(QStringLiteral("remove"), 60 * 60 * 1000);
++    if (!action.isValid()) {
++        return nullptr;
++    }
++    action.addArgument(QLatin1String("pkgName"), pkgName);
++    return action.execute();
++}
++}
+diff -ruN a/libdiscover/backends/SpkBackend/SpkAuthActionFactory.h b/libdiscover/backends/SpkBackend/SpkAuthActionFactory.h
+--- a/libdiscover/backends/SpkBackend/SpkAuthActionFactory.h	1970-01-01 03:00:00.000000000 +0300
++++ b/libdiscover/backends/SpkBackend/SpkAuthActionFactory.h	2026-12-19 07:55:33.737068097 +0200
+@@ -0,0 +1,24 @@
++/*
++ *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
++ *   SPDX-FileCopyrightText: 2026 Smech Labs contributors
++ *
++ *   SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
++ */
++
++#ifndef SPKAUTHACTIONFACTORY_H
++#define SPKAUTHACTIONFACTORY_H
++
++#include <QString>
++
++#include <KAuth/ExecuteJob>
++
++/// The privileged operations. Each one asks polkit once and runs the spk command as root in the KAuth helper.
++namespace ActionFactory
++{
++KAuth::ExecuteJob *createUpdateAction(); // refresh the repository metadata
++KAuth::ExecuteJob *createUpgradeAction();
++KAuth::ExecuteJob *createInstallAction(const QString &pkgName);
++KAuth::ExecuteJob *createRemoveAction(const QString &pkgName);
++}
++
++#endif
+diff -ruN a/libdiscover/backends/SpkBackend/SpkAuthHelper.cpp b/libdiscover/backends/SpkBackend/SpkAuthHelper.cpp
+--- a/libdiscover/backends/SpkBackend/SpkAuthHelper.cpp	1970-01-01 03:00:00.000000000 +0300
++++ b/libdiscover/backends/SpkBackend/SpkAuthHelper.cpp	2026-12-19 07:55:33.901435238 +0200
+@@ -0,0 +1,102 @@
++/*
++ *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
++ *   SPDX-FileCopyrightText: 2026 Smech Labs contributors
++ *
++ *   SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
++ */
++
++#include "SpkAuthHelper.h"
++#include "SpkRunner.h"
++
++// The helper runs as root: it never honors SPK_BINARY, only the installed program.
++static const QString kSpk = QStringLiteral("/usr/bin/spk");
++
++#include <KAuth/HelperSupport>
++
++#include <QJsonDocument>
++#include <QJsonObject>
++#include <QProcess>
++
++using namespace KAuth;
++
++static ActionReply failure(const QString &what, int code = 1)
++{
++    ActionReply r = ActionReply::HelperErrorReply();
++    r.setError(code);
++    r.setErrorDescription(what);
++    r.setData({{QLatin1String("errorString"), what}});
++    return r;
++}
++
++ActionReply SpkAuthHelper::pkgmgmt(const QVariantMap &args)
++{
++    HelperSupport::progressStep(0);
++    const QString action = args.value(QLatin1String("pkgAction")).toString();
++    const QString pkg = args.value(QLatin1String("pkgName")).toString();
++
++    QStringList spkArgs{QStringLiteral("--json"), QStringLiteral("-y")};
++    if (action == QLatin1String("update")) {
++        spkArgs << QStringLiteral("update");
++    } else if (action == QLatin1String("upgrade")) {
++        spkArgs << QStringLiteral("upgrade");
++    } else if (action == QLatin1String("install") || action == QLatin1String("remove")) {
++        // The name comes from the unprivileged caller: it must be a plain package name, never an option.
++        if (!Spk::validPackageName(pkg)) {
++            return failure(QStringLiteral("invalid package name"), ActionReply::InvalidActionError);
++        }
++        spkArgs << action << pkg;
++    } else {
++        return failure(QStringLiteral("unknown action '%1'").arg(action), ActionReply::NoSuchActionError);
++    }
++
++    QProcess spk;
++    spk.setProcessChannelMode(QProcess::SeparateChannels);
++    spk.start(kSpk, spkArgs);
++    if (!spk.waitForStarted(10000)) {
++        return failure(QStringLiteral("cannot run %1").arg(kSpk));
++    }
++
++    QString errorMessage;
++    QByteArray pending;
++    // Progress: downloads count for the first half, applying jumps to 60 %, done is 100 %.
++    auto handleLine = [&](const QByteArray &line) {
++        const QJsonObject o = QJsonDocument::fromJson(line).object();
++        const QString ev = o.value(QLatin1String("event")).toString();
++        if (ev == QLatin1String("downloaded")) {
++            const double total = o.value(QLatin1String("total")).toDouble(1);
++            HelperSupport::progressStep(int(50.0 * o.value(QLatin1String("done")).toDouble() / (total > 0 ? total : 1)));
++        } else if (ev == QLatin1String("applying")) {
++            HelperSupport::progressStep(60);
++        } else if (ev == QLatin1String("error")) {
++            errorMessage = o.value(QLatin1String("message")).toString();
++        }
++    };
++    while (spk.state() != QProcess::NotRunning || spk.bytesAvailable() > 0) {
++        spk.waitForReadyRead(500);
++        pending += spk.readAllStandardOutput();
++        int nl;
++        while ((nl = pending.indexOf('\n')) >= 0) {
++            handleLine(pending.left(nl));
++            pending.remove(0, nl + 1);
++        }
++        if (HelperSupport::isStopped()) {
++            spk.terminate();
++            spk.waitForFinished(5000);
++            return failure(QStringLiteral("cancelled"));
++        }
++    }
++    if (!pending.isEmpty()) {
++        handleLine(pending);
++    }
++
++    if (spk.exitStatus() != QProcess::NormalExit || spk.exitCode() != 0) {
++        if (errorMessage.isEmpty()) {
++            errorMessage = QString::fromUtf8(spk.readAllStandardError()).trimmed();
++        }
++        return failure(errorMessage.isEmpty() ? QStringLiteral("spk failed") : errorMessage);
++    }
++    HelperSupport::progressStep(100);
++    return ActionReply::SuccessReply();
++}
++
++KAUTH_HELPER_MAIN("org.kde.discover.spkbackend", SpkAuthHelper)
+diff -ruN a/libdiscover/backends/SpkBackend/SpkAuthHelper.h b/libdiscover/backends/SpkBackend/SpkAuthHelper.h
+--- a/libdiscover/backends/SpkBackend/SpkAuthHelper.h	1970-01-01 03:00:00.000000000 +0300
++++ b/libdiscover/backends/SpkBackend/SpkAuthHelper.h	2026-12-19 07:55:33.891790364 +0200
+@@ -0,0 +1,24 @@
++/*
++ *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
++ *   SPDX-FileCopyrightText: 2026 Smech Labs contributors
++ *
++ *   SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
++ */
++
++#ifndef SPKAUTHHELPER_H
++#define SPKAUTHHELPER_H
++
++#include <QObject>
++#include <QVariantMap>
++
++#include <KAuth/ActionReply>
++
++/// Runs as root through KAuth/polkit. It runs `spk --json -y ...` and turns spk's events into KAuth progress.
++class SpkAuthHelper : public QObject
++{
++    Q_OBJECT
++public Q_SLOTS:
++    KAuth::ActionReply pkgmgmt(const QVariantMap &args);
++};
++
++#endif
+diff -ruN a/libdiscover/backends/SpkBackend/SpkBackend.cpp b/libdiscover/backends/SpkBackend/SpkBackend.cpp
+--- a/libdiscover/backends/SpkBackend/SpkBackend.cpp	1970-01-01 03:00:00.000000000 +0300
++++ b/libdiscover/backends/SpkBackend/SpkBackend.cpp	2026-12-19 07:55:33.977119691 +0200
+@@ -0,0 +1,317 @@
++/*
++ *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
++ *   SPDX-FileCopyrightText: 2026 Smech Labs contributors
++ *
++ *   SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
++ */
++
++#include "SpkBackend.h"
++#include "SpkAuthActionFactory.h"
++#include "SpkResource.h"
++#include "SpkReviewsBackend.h"
++#include "SpkRunner.h"
++#include "SpkTransaction.h"
++#include "SpkUpdater.h"
++#include "spk_backend_logging.h" // generated by ECM
++
++#include "Category/Category.h"
++#include "Transaction/Transaction.h"
++
++#include <KLocalizedString>
++
++#include <AppStreamQt/pool.h>
++
++#include <QFile>
++#include <QFuture>
++#include <QJsonArray>
++#include <QJsonObject>
++#include <QLoggingCategory>
++#include <QTimer>
++#include <QtConcurrentRun>
++
++DISCOVER_BACKEND_PLUGIN(SpkBackend)
++
++namespace
++{
++SpkPackage packageFrom(const QJsonObject &o)
++{
++    SpkPackage p;
++    p.name = o.value(QLatin1String("name")).toString();
++    p.arch = o.value(QLatin1String("arch")).toString();
++    p.evr = o.value(QLatin1String("evr")).toString();
++    p.repo = o.value(QLatin1String("repo")).toString();
++    p.summary = o.value(QLatin1String("summary")).toString();
++    p.description = o.value(QLatin1String("description")).toString();
++    p.url = o.value(QLatin1String("url")).toString();
++    p.license = o.value(QLatin1String("license")).toString();
++    p.downloadSize = static_cast<quint64>(o.value(QLatin1String("download_size")).toDouble());
++    p.installSize = static_cast<quint64>(o.value(QLatin1String("install_size")).toDouble());
++    p.installed = o.value(QLatin1String("installed")).toBool();
++    return p;
++}
++
++AbstractResource::Type toResourceType(const AppStream::Component &component)
++{
++    switch (component.kind()) {
++    case AppStream::Component::KindDesktopApp:
++    case AppStream::Component::KindConsoleApp:
++    case AppStream::Component::KindWebApp:
++        return AbstractResource::Type::Application;
++    case AppStream::Component::KindAddon:
++        return AbstractResource::Type::Addon;
++    default:
++        return AbstractResource::Type::System;
++    }
++}
++}
++
++SpkBackend::SpkBackend(QObject *parent)
++    : AbstractResourcesBackend(parent)
++    , m_updater(new SpkUpdater(this))
++    , m_reviews(new SpkReviewsBackend(this))
++{
++#ifndef QT_DEBUG
++    const_cast<QLoggingCategory &>(LOG_SPK()).setEnabled(QtDebugMsg, false);
++#endif
++    QObject::connect(m_updater, &SpkUpdater::updatesCountChanged, this, &SpkBackend::updatesCountChanged);
++    QObject::connect(m_updater, &SpkUpdater::checkForUpdatesFinished, this, &SpkBackend::finishCheckForUpdates);
++    QObject::connect(m_updater, &SpkUpdater::fetchingUpdatesProgressChanged, this, &SpkBackend::setFetchingUpdatesProgress);
++    QObject::connect(&m_watcher, &QFutureWatcher<SpkLoadResult>::finished, this, &SpkBackend::onLoaded);
++    reload();
++}
++
++bool SpkBackend::isValid() const
++{
++    return QFile::exists(Spk::program());
++}
++
++// runs in a worker thread: spk answers from its cache, AppStream parses the catalog
++SpkLoadResult SpkBackend::load()
++{
++    SpkLoadResult r;
++    QString error;
++    const QJsonDocument all = Spk::query({QStringLiteral("-C"), QStringLiteral("list"), QStringLiteral("all")}, &error);
++    if (all.isNull()) {
++        r.error = error;
++    }
++    for (const QJsonValue &v : all.array()) {
++        const SpkPackage p = packageFrom(v.toObject());
++        if (!p.isValid()) {
++            continue;
++        }
++        QHash<QString, SpkPackage> &into = p.installed ? r.installed : r.available;
++        // prefer the native architecture over i686 when both exist
++        if (!into.contains(p.name) || into.value(p.name).arch == QLatin1String("i686")) {
++            into.insert(p.name, p);
++        }
++    }
++
++    AppStream::Pool pool;
++    pool.setFlags(AppStream::Pool::Flags(AppStream::Pool::Flag::FlagLoadOsCatalog | AppStream::Pool::Flag::FlagLoadOsDesktopFiles
++                                         | AppStream::Pool::Flag::FlagLoadOsMetainfo));
++    if (!pool.load()) {
++        qCWarning(LOG_SPK) << "could not load AppStream data:" << pool.lastError();
++    } else {
++        const auto components = pool.components();
++        for (const AppStream::Component &c : components) {
++            for (const QString &pkg : c.packageNames()) {
++                const auto it = r.components.constFind(pkg);
++                // a package can have several components (kate and its sessions applet): the desktop app wins
++                if (it == r.components.constEnd() || (it->kind() != AppStream::Component::KindDesktopApp && c.kind() == AppStream::Component::KindDesktopApp)) {
++                    r.components.insert(pkg, c);
++                }
++            }
++        }
++        qCDebug(LOG_SPK) << "AppStream components:" << components.size();
++    }
++
++    qCDebug(LOG_SPK) << "installed" << r.installed.size() << "available" << r.available.size();
++    return r;
++}
++
++void SpkBackend::reload()
++{
++    if (m_watcher.isRunning()) {
++        return;
++    }
++    m_fetching = true;
++    Q_EMIT fetchingUpdatesProgressChanged();
++    m_watcher.setFuture(QtConcurrent::run(&SpkBackend::load));
++}
++
++void SpkBackend::onLoaded()
++{
++    const SpkLoadResult r = m_watcher.result();
++    m_loadError = r.error;
++
++    QSet<QString> names;
++    for (auto it = r.installed.cbegin(); it != r.installed.cend(); ++it) {
++        names.insert(it.key());
++    }
++    for (auto it = r.available.cbegin(); it != r.available.cend(); ++it) {
++        names.insert(it.key());
++    }
++
++    for (const QString &name : std::as_const(names)) {
++        const SpkPackage inst = r.installed.value(name);
++        const SpkPackage avail = r.available.value(name);
++        const AppStream::Component component = r.components.value(name);
++        SpkResource *res = m_resources.value(name, nullptr);
++        if (!res) {
++            res = new SpkResource(inst, avail, component, toResourceType(component), this);
++            m_resources.insert(name, res);
++            QObject::connect(res, &SpkResource::stateChanged, this, &SpkBackend::updatesCountChanged);
++        } else {
++            res->setPackages(inst, avail);
++            res->setAppStreamData(component);
++        }
++        res->setState(inst.isValid() ? AbstractResource::Installed : AbstractResource::None);
++    }
++    // packages that are no longer known anywhere
++    for (auto it = m_resources.begin(); it != m_resources.end();) {
++        if (!names.contains(it.key())) {
++            Q_EMIT resourceRemoved(it.value());
++            it.value()->deleteLater();
++            it = m_resources.erase(it);
++        } else {
++            ++it;
++        }
++    }
++
++    m_fetching = false;
++    Q_EMIT contentsChanged();
++    Q_EMIT fetchingUpdatesProgressChanged();
++
++    if (!m_loadError.isEmpty()) {
++        qCWarning(LOG_SPK) << "spk:" << m_loadError;
++        // most likely no cached metadata yet: refresh it (asks for the administrator password once)
++        QTimer::singleShot(1000, this, &SpkBackend::checkForUpdates);
++    } else {
++        m_updater->readUpgrades();
++    }
++}
++
++QList<std::shared_ptr<Category>> SpkBackend::category() const
++{
++    // Applications are sorted by Discover's own categories (from their AppStream categories). This one lists
++    // everything spk knows, for people who want to browse packages.
++    static CategoryFilter s_flt{CategoryFilter::FilterType::CategoryNameFilter, QLatin1String("spk_packages")};
++    static std::shared_ptr<Category> s_root(std::make_shared<Category>(i18nc("Root category name", "SmechOS packages"),
++                                                                       QStringLiteral("package-x-generic"),
++                                                                       s_flt,
++                                                                       QSet<QString>{displayName()},
++                                                                       QList<std::shared_ptr<Category>>{}));
++    return {s_root};
++}
++
++int SpkBackend::updatesCount() const
++{
++    return m_updater->updatesCount();
++}
++
++ResultsStream *SpkBackend::search(const AbstractResourcesBackend::Filters &filter)
++{
++    if (!filter.resourceUrl.isEmpty()) {
++        return findByUrl(filter.resourceUrl);
++    }
++    QVector<StreamResult> ret;
++    for (SpkResource *res : std::as_const(m_resources)) {
++        if (res->state() < filter.state) {
++            continue;
++        }
++        if (!filter.search.isEmpty() && !res->name().contains(filter.search, Qt::CaseInsensitive) && !res->packageName().contains(filter.search, Qt::CaseInsensitive)
++            && !res->comment().contains(filter.search, Qt::CaseInsensitive)) {
++            continue;
++        }
++        ret += res;
++    }
++    filter.filterJustInCase(ret);
++    return new ResultsStream(QStringLiteral("SpkStream"), ret);
++}
++
++ResultsStream *SpkBackend::findByUrl(const QUrl &url)
++{
++    SpkResource *result = nullptr;
++    if (url.scheme() == QLatin1String("spk")) {
++        result = m_resources.value(url.host());
++    } else if (url.scheme() == QLatin1String("appstream")) {
++        const QString id = url.host();
++        for (SpkResource *res : std::as_const(m_resources)) {
++            if (res->appstreamId() == id) {
++                result = res;
++                break;
++            }
++        }
++    }
++    if (!result) {
++        return new ResultsStream(QStringLiteral("SpkStream"), {});
++    }
++    return new ResultsStream(QStringLiteral("SpkStream"), {result});
++}
++
++AbstractBackendUpdater *SpkBackend::backendUpdater() const
++{
++    return m_updater;
++}
++
++AbstractReviewsBackend *SpkBackend::reviewsBackend() const
++{
++    return m_reviews;
++}
++
++Transaction *SpkBackend::installApplication(AbstractResource *app, const AddonList &addons)
++{
++    return new SpkTransaction(qobject_cast<SpkResource *>(app), addons, Transaction::InstallRole);
++}
++
++Transaction *SpkBackend::installApplication(AbstractResource *app)
++{
++    return new SpkTransaction(qobject_cast<SpkResource *>(app), Transaction::InstallRole);
++}
++
++Transaction *SpkBackend::removeApplication(AbstractResource *app)
++{
++    return new SpkTransaction(qobject_cast<SpkResource *>(app), Transaction::RemoveRole);
++}
++
++int SpkBackend::fetchingUpdatesProgress() const
++{
++    return m_fetching ? m_fetchProgress : 100;
++}
++
++void SpkBackend::checkForUpdates()
++{
++    if (m_fetching) {
++        return;
++    }
++    m_fetching = true;
++    m_fetchProgress = 0;
++    Q_EMIT fetchingUpdatesProgressChanged();
++    m_updater->startCheckForUpdates();
++}
++
++void SpkBackend::finishCheckForUpdates()
++{
++    m_fetching = false;
++    Q_EMIT fetchingUpdatesProgressChanged();
++    reload();
++}
++
++QString SpkBackend::displayName() const
++{
++    return i18nc("Backend plugin display name", "SmechOS (spk)");
++}
++
++bool SpkBackend::hasApplications() const
++{
++    return true;
++}
++
++void SpkBackend::setFetchingUpdatesProgress(int percent)
++{
++    m_fetchProgress = percent;
++    Q_EMIT fetchingUpdatesProgressChanged();
++}
++
++// DISCOVER_BACKEND_PLUGIN contains Q_OBJECT
++#include "SpkBackend.moc"
+diff -ruN a/libdiscover/backends/SpkBackend/SpkBackend.h b/libdiscover/backends/SpkBackend/SpkBackend.h
+--- a/libdiscover/backends/SpkBackend/SpkBackend.h	1970-01-01 03:00:00.000000000 +0300
++++ b/libdiscover/backends/SpkBackend/SpkBackend.h	2026-12-19 07:55:34.288326559 +0200
+@@ -0,0 +1,80 @@
++/*
++ *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
++ *   SPDX-FileCopyrightText: 2026 Smech Labs contributors
++ *
++ *   SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
++ */
++
++#ifndef SPKBACKEND_H
++#define SPKBACKEND_H
++
++#include "SpkResource.h"
++#include <resources/AbstractResourcesBackend.h>
++
++#include <QFutureWatcher>
++#include <QHash>
++
++#include <AppStreamQt/component.h>
++
++class SpkReviewsBackend;
++class SpkUpdater;
++
++/// Everything the loader thread learns: packages (installed and newest available) and the AppStream components.
++struct SpkLoadResult {
++    QHash<QString, SpkPackage> installed;
++    QHash<QString, SpkPackage> available;
++    QHash<QString, AppStream::Component> components; // by package name
++    QString error;
++};
++
++class SpkBackend : public AbstractResourcesBackend
++{
++    Q_OBJECT
++
++public:
++    explicit SpkBackend(QObject *parent = nullptr);
++
++    QList<std::shared_ptr<Category>> category() const override;
++    int updatesCount() const override;
++    AbstractBackendUpdater *backendUpdater() const override;
++    AbstractReviewsBackend *reviewsBackend() const override;
++    ResultsStream *search(const AbstractResourcesBackend::Filters &filter) override;
++    bool isValid() const override;
++
++    Transaction *installApplication(AbstractResource *app) override;
++    Transaction *installApplication(AbstractResource *app, const AddonList &addons) override;
++    Transaction *removeApplication(AbstractResource *app) override;
++    int fetchingUpdatesProgress() const override;
++    void checkForUpdates() override;
++    QString displayName() const override;
++    bool hasApplications() const override;
++
++    QHash<QString, SpkResource *> resources() const
++    {
++        return m_resources;
++    }
++
++    /// Re-read what spk knows (after a transaction, or after the metadata was refreshed).
++    void reload();
++
++public Q_SLOTS:
++    void setFetchingUpdatesProgress(int percent);
++    void finishCheckForUpdates();
++
++private Q_SLOTS:
++    void onLoaded();
++
++private:
++    static SpkLoadResult load();
++    ResultsStream *findByUrl(const QUrl &url);
++
++    QHash<QString, SpkResource *> m_resources;
++    SpkUpdater *m_updater;
++    SpkReviewsBackend *m_reviews;
++    QFutureWatcher<SpkLoadResult> m_watcher;
++    bool m_fetching = false;
++    int m_fetchProgress = 0;
++    QString m_loadError;
++};
++
++#endif
+diff -ruN a/libdiscover/backends/SpkBackend/SpkResource.cpp b/libdiscover/backends/SpkBackend/SpkResource.cpp
+--- a/libdiscover/backends/SpkBackend/SpkResource.cpp	1970-01-01 03:00:00.000000000 +0300
++++ b/libdiscover/backends/SpkBackend/SpkResource.cpp	2026-12-19 07:55:34.307254246 +0200
+@@ -0,0 +1,257 @@
++/*
++ *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
++ *   SPDX-FileCopyrightText: 2026 Smech Labs contributors
++ *
++ *   SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
++ */
++
++#include "SpkResource.h"
++#include "spk_backend_logging.h" // generated by ECM
++
++#include <AppStreamQt/developer.h>
++#include <AppStreamQt/icon.h>
++#include <AppStreamQt/release.h>
++
++#include <QFile>
++#include <QIcon>
++#include <QJsonObject>
++#include <QProcess>
++
++// libdiscover
++#include "appstream/AppStreamUtils.h"
++
++SpkResource::SpkResource(const SpkPackage &installed,
++                         const SpkPackage &available,
++                         const AppStream::Component &component,
++                         AbstractResource::Type type,
++                         AbstractResourcesBackend *parent)
++    : AbstractResource(parent)
++    , m_type(type)
++    , m_installed(installed)
++    , m_available(available)
++    , m_appsC(component)
++{
++}
++
++QList<PackageState> SpkResource::addonsInformation()
++{
++    return {};
++}
++
++QString SpkResource::availableVersion() const
++{
++    if (!m_upgradeTo.isEmpty()) {
++        return m_upgradeTo;
++    }
++    return m_available.isValid() ? m_available.evr : m_installed.evr;
++}
++
++QString SpkResource::installedVersion() const
++{
++    return m_installed.evr;
++}
++
++bool SpkResource::hasCategory(const QString &category) const
++{
++    if (hasAppStreamData()) {
++        return m_appsC.categories().contains(category);
++    }
++    return false;
++}
++
++QString SpkResource::comment()
++{
++    if (hasAppStreamData() && !m_appsC.summary().isEmpty()) {
++        return m_appsC.summary();
++    }
++    return shown().summary;
++}
++
++quint64 SpkResource::size()
++{
++    return m_available.isValid() ? m_available.downloadSize : m_installed.installSize;
++}
++
++QUrl SpkResource::homepage()
++{
++    if (hasAppStreamData()) {
++        const QUrl u = m_appsC.url(AppStream::Component::UrlKindHomepage);
++        if (u.isValid() && !u.isEmpty()) {
++            return u;
++        }
++    }
++    return QUrl::fromUserInput(shown().url);
++}
++
++QUrl SpkResource::helpURL()
++{
++    return hasAppStreamData() ? m_appsC.url(AppStream::Component::UrlKindHelp) : QUrl();
++}
++
++QUrl SpkResource::bugURL()
++{
++    return hasAppStreamData() ? m_appsC.url(AppStream::Component::UrlKindBugtracker) : QUrl();
++}
++
++QUrl SpkResource::donationURL()
++{
++    return hasAppStreamData() ? m_appsC.url(AppStream::Component::UrlKindDonation) : QUrl();
++}
++
++QVariant SpkResource::icon() const
++{
++    if (hasAppStreamData()) {
++        const QIcon ico = AppStreamUtils::iconForComponent(m_appsC);
++        if (!ico.isNull()) {
++            return QVariant::fromValue<QIcon>(ico);
++        }
++        const QIcon byName = QIcon::fromTheme(shown().name);
++        if (!byName.isNull()) {
++            return QVariant::fromValue<QIcon>(byName);
++        }
++    }
++    return QStringLiteral("package-x-generic");
++}
++
++QJsonArray SpkResource::licenses()
++{
++    return {QJsonObject{
++        {QStringLiteral("name"), shown().license},
++        {QStringLiteral("url"), QStringLiteral("https://spdx.org/licenses/")},
++    }};
++}
++
++QString SpkResource::longDescription()
++{
++    if (hasAppStreamData() && !m_appsC.description().isEmpty()) {
++        return m_appsC.description();
++    }
++    return shown().description;
++}
++
++QString SpkResource::name() const
++{
++    if (hasAppStreamData() && !m_appsC.name().isEmpty()) {
++        return m_appsC.name();
++    }
++    return shown().name;
++}
++
++QString SpkResource::origin() const
++{
++    return m_available.isValid() ? m_available.repo : m_installed.repo;
++}
++
++QString SpkResource::packageName() const
++{
++    return shown().name;
++}
++
++QString SpkResource::section()
++{
++    return QString();
++}
++
++AbstractResource::State SpkResource::state()
++{
++    return m_state;
++}
++
++void SpkResource::fetchChangelog()
++{
++    if (hasAppStreamData()) {
++        Q_EMIT changelogFetched(AppStreamUtils::changelogToHtml(m_appsC));
++    }
++}
++
++void SpkResource::fetchScreenshots()
++{
++    if (hasAppStreamData()) {
++        Q_EMIT screenshotsFetched(AppStreamUtils::fetchScreenshots(m_appsC));
++    }
++}
++
++QString SpkResource::appstreamId() const
++{
++    return hasAppStreamData() ? m_appsC.id() : QString();
++}
++
++void SpkResource::setState(AbstractResource::State state)
++{
++    if (m_state == state) {
++        return;
++    }
++    m_state = state;
++    Q_EMIT stateChanged();
++}
++
++void SpkResource::setPackages(const SpkPackage &installed, const SpkPackage &available)
++{
++    m_installed = installed;
++    m_available = available;
++    m_upgradeTo.clear();
++}
++
++void SpkResource::setUpgradeTo(const QString &evr)
++{
++    m_upgradeTo = evr;
++}
++
++void SpkResource::setAppStreamData(const AppStream::Component &component)
++{
++    m_appsC = component;
++}
++
++bool SpkResource::hasAppStreamData() const
++{
++    return !m_appsC.id().isEmpty();
++}
++
++bool SpkResource::canExecute() const
++{
++    return hasAppStreamData() && m_appsC.kind() == AppStream::Component::KindDesktopApp && (m_state == AbstractResource::Installed || m_state == AbstractResource::Upgradeable);
++}
++
++void SpkResource::invokeApplication() const
++{
++    // the desktop file is named like the AppStream id; gtk-launch finds it in the standard application directories
++    QString desktopId = appstreamId();
++    if (desktopId.endsWith(QLatin1String(".desktop"))) {
++        desktopId.chop(8);
++    }
++    if (!desktopId.isEmpty() && !QProcess::startDetached(QStringLiteral("gtk-launch"), {desktopId})) {
++        qCWarning(LOG_SPK) << "could not start" << desktopId;
++    }
++}
++
++QUrl SpkResource::url() const
++{
++    if (hasAppStreamData()) {
++        return QUrl(QStringLiteral("appstream://") + appstreamId());
++    }
++    return QUrl(QLatin1String("spk://") + packageName());
++}
++
++QString SpkResource::author() const
++{
++    return hasAppStreamData() ? m_appsC.developer().name() : QString();
++}
++
++QString SpkResource::sourceIcon() const
++{
++    return QStringLiteral("package-x-generic");
++}
++
++QDate SpkResource::releaseDate() const
++{
++    if (hasAppStreamData()) {
++        const auto releases = m_appsC.releasesPlain();
++        if (!releases.isEmpty()) {
++            auto release = releases.indexSafe(0);
++            if (release) {
++                return release->timestamp().date();
++            }
++        }
++    }
++    return QDate();
++}
+diff -ruN a/libdiscover/backends/SpkBackend/SpkResource.h b/libdiscover/backends/SpkBackend/SpkResource.h
+--- a/libdiscover/backends/SpkBackend/SpkResource.h	1970-01-01 03:00:00.000000000 +0300
++++ b/libdiscover/backends/SpkBackend/SpkResource.h	2026-12-19 07:55:33.692326602 +0200
+@@ -0,0 +1,94 @@
++/*
++ *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
++ *   SPDX-FileCopyrightText: 2026 Smech Labs contributors
++ *
++ *   SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
++ */
++
++#ifndef SPKRESOURCE_H
++#define SPKRESOURCE_H
++
++#include <AppStreamQt/component.h>
++#include <resources/AbstractResource.h>
++
++/// One package as `spk --json` describes it.
++struct SpkPackage {
++    QString name;
++    QString arch;
++    QString evr;
++    QString repo;
++    QString summary;
++    QString description;
++    QString url;
++    QString license;
++    quint64 downloadSize = 0;
++    quint64 installSize = 0;
++    bool installed = false;
++
++    bool isValid() const
++    {
++        return !name.isEmpty();
++    }
++};
++
++class SpkResource : public AbstractResource
++{
++    Q_OBJECT
++
++public:
++    SpkResource(const SpkPackage &installed, const SpkPackage &available, const AppStream::Component &component, AbstractResource::Type type, AbstractResourcesBackend *parent);
++
++    QList<PackageState> addonsInformation() override;
++    QString section() override;
++    QString origin() const override;
++    QString longDescription() override;
++    QString availableVersion() const override;
++    QString installedVersion() const override;
++    QJsonArray licenses() override;
++    quint64 size() override;
++    QUrl homepage() override;
++    QUrl helpURL() override;
++    QUrl bugURL() override;
++    QUrl donationURL() override;
++    bool hasCategory(const QString &category) const override;
++    AbstractResource::State state() override;
++    QVariant icon() const override;
++    QString comment() override;
++    QString name() const override;
++    QString packageName() const override;
++    AbstractResource::Type type() const override
++    {
++        return m_type;
++    }
++    bool canExecute() const override;
++    void invokeApplication() const override;
++    void fetchChangelog() override;
++    void fetchScreenshots() override;
++    QString appstreamId() const override;
++    QUrl url() const override;
++    QString author() const override;
++    QString sourceIcon() const override;
++    QDate releaseDate() const override;
++
++    void setState(State state);
++    /// Update what is known about the package after a refresh.
++    void setPackages(const SpkPackage &installed, const SpkPackage &available);
++    void setAppStreamData(const AppStream::Component &component);
++    void setUpgradeTo(const QString &evr);
++
++private:
++    bool hasAppStreamData() const;
++    const SpkPackage &shown() const
++    {
++        return m_available.isValid() ? m_available : m_installed;
++    }
++
++    AbstractResource::State m_state = AbstractResource::None;
++    AbstractResource::Type m_type;
++    SpkPackage m_installed;
++    SpkPackage m_available;
++    QString m_upgradeTo;
++    AppStream::Component m_appsC;
++};
++
++#endif
+diff -ruN a/libdiscover/backends/SpkBackend/SpkReviewsBackend.cpp b/libdiscover/backends/SpkBackend/SpkReviewsBackend.cpp
+--- a/libdiscover/backends/SpkBackend/SpkReviewsBackend.cpp	1970-01-01 03:00:00.000000000 +0300
++++ b/libdiscover/backends/SpkBackend/SpkReviewsBackend.cpp	2026-12-19 07:55:34.004326580 +0200
+@@ -0,0 +1,32 @@
++/*
++ *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
++ *   SPDX-FileCopyrightText: 2026 Smech Labs contributors
++ *
++ *   SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
++ */
++
++#include "SpkReviewsBackend.h"
++#include "SpkBackend.h"
++#include "resources/AbstractResource.h"
++
++SpkReviewsBackend::SpkReviewsBackend(SpkBackend *parent)
++    : AbstractReviewsBackend(parent)
++{
++}
++
++Rating SpkReviewsBackend::ratingForApplication(AbstractResource *) const
++{
++    return Rating();
++}
++
++ReviewsJob *SpkReviewsBackend::fetchReviews(AbstractResource *app, int page)
++{
++    Q_UNUSED(app);
++    Q_UNUSED(page);
++
++    auto ret = new ReviewsJob;
++    static const QVector<ReviewPtr> reviews;
++    Q_EMIT ret->reviewsReady(reviews, false);
++    ret->deleteLater();
++    return ret;
++}
+diff -ruN a/libdiscover/backends/SpkBackend/SpkReviewsBackend.h b/libdiscover/backends/SpkBackend/SpkReviewsBackend.h
+--- a/libdiscover/backends/SpkBackend/SpkReviewsBackend.h	1970-01-01 03:00:00.000000000 +0300
++++ b/libdiscover/backends/SpkBackend/SpkReviewsBackend.h	2026-12-19 07:55:34.320326557 +0200
+@@ -0,0 +1,74 @@
++/*
++ *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
++ *   SPDX-FileCopyrightText: 2026 Smech Labs contributors
++ *
++ *   SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
++ */
++
++#ifndef SPKREVIEWSBACKEND_H
++#define SPKREVIEWSBACKEND_H
++
++#include "ReviewsBackend/AbstractReviewsBackend.h"
++
++class SpkBackend;
++
++/// spk has no reviews: every answer is empty.
++class SpkReviewsBackend : public AbstractReviewsBackend
++{
++    Q_OBJECT
++
++public:
++    explicit SpkReviewsBackend(SpkBackend *parent = nullptr);
++
++    void login() override
++    {
++    }
++    void logout() override
++    {
++    }
++    void registerAndLogin() override
++    {
++    }
++
++    Q_SCRIPTABLE Rating ratingForApplication(AbstractResource *) const override;
++    void deleteReview(Review *) override
++    {
++    }
++    ReviewsJob *fetchReviews(AbstractResource *app, int page = 1) override;
++    bool isFetching() const override
++    {
++        return false;
++    }
++    bool isReviewable() const override
++    {
++        return false;
++    }
++    void flagReview(Review *, const QString &, const QString &) override
++    {
++    }
++    void submitUsefulness(Review *, bool) override
++    {
++    }
++    bool isResourceSupported(AbstractResource *) const override
++    {
++        return false;
++    }
++    bool supportsNameChange() const override
++    {
++        return false;
++    }
++
++protected:
++    ReviewsJob *sendReview(AbstractResource *, const QString &, const QString &, const QString &, const QString &) override
++    {
++        auto ret = new ReviewsJob;
++        ret->deleteLater();
++        return ret;
++    }
++    QString userName() const override
++    {
++        return QString();
++    }
++};
++
++#endif
+diff -ruN a/libdiscover/backends/SpkBackend/SpkRunner.h b/libdiscover/backends/SpkBackend/SpkRunner.h
+--- a/libdiscover/backends/SpkBackend/SpkRunner.h	1970-01-01 03:00:00.000000000 +0300
++++ b/libdiscover/backends/SpkBackend/SpkRunner.h	2026-12-19 07:55:33.668326603 +0200
+@@ -0,0 +1,90 @@
++/*
++ *   SPDX-FileCopyrightText: 2026 Smech Labs contributors
++ *
++ *   SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
++ */
++
++#ifndef SPKRUNNER_H
++#define SPKRUNNER_H
++
++#include <QJsonArray>
++#include <QJsonDocument>
++#include <QJsonObject>
++#include <QProcess>
++#include <QString>
++#include <QStringList>
++
++namespace Spk
++{
++/// The spk program. `SPK_BINARY` overrides it for tests.
++inline QString program()
++{
++    return qEnvironmentVariable("SPK_BINARY", QStringLiteral("/usr/bin/spk"));
++}
++
++/// The message of the last `{"event":"error"}` line, or the first line of stderr.
++inline QString errorOf(const QByteArray &out, const QByteArray &err)
++{
++    const QList<QByteArray> lines = out.split('\n');
++    for (auto it = lines.crbegin(); it != lines.crend(); ++it) {
++        const QJsonObject o = QJsonDocument::fromJson(*it).object();
++        if (o.value(QLatin1String("event")).toString() == QLatin1String("error")) {
++            return o.value(QLatin1String("message")).toString();
++        }
++    }
++    return QString::fromUtf8(err).trimmed().section(QLatin1Char('\n'), 0, 0);
++}
++
++/// Run `spk --json <args>` and parse its output (one JSON value). Returns an empty document and fills `error` on
++/// failure. Queries run unprivileged and read the cached metadata (`-C`) unless the caller leaves it out.
++inline QJsonDocument query(const QStringList &args, QString *error = nullptr, int timeoutMs = 180000)
++{
++    QProcess p;
++    p.start(program(), QStringList{QStringLiteral("--json")} + args);
++    if (!p.waitForStarted(10000)) {
++        if (error) {
++            *error = QStringLiteral("cannot run %1").arg(program());
++        }
++        return {};
++    }
++    if (!p.waitForFinished(timeoutMs)) {
++        p.kill();
++        if (error) {
++            *error = QStringLiteral("spk did not answer in time");
++        }
++        return {};
++    }
++    const QByteArray out = p.readAllStandardOutput();
++    if (p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
++        if (error) {
++            *error = errorOf(out, p.readAllStandardError());
++        }
++        return {};
++    }
++    QJsonParseError pe;
++    const QJsonDocument doc = QJsonDocument::fromJson(out, &pe);
++    if (pe.error != QJsonParseError::NoError) {
++        if (error) {
++            *error = QStringLiteral("spk gave unreadable output: %1").arg(pe.errorString());
++        }
++        return {};
++    }
++    return doc;
++}
++
++/// Package names given to the privileged helper must be plain: no option can be smuggled in.
++inline bool validPackageName(const QString &name)
++{
++    if (name.isEmpty() || name.size() > 200 || !name.at(0).isLetterOrNumber()) {
++        return false;
++    }
++    for (const QChar c : name) {
++        if (!(c.isLetterOrNumber() || c == QLatin1Char('.') || c == QLatin1Char('_') || c == QLatin1Char('+') || c == QLatin1Char('-'))) {
++            return false;
++        }
++    }
++    return true;
++}
++} // namespace Spk
++
++#endif
+diff -ruN a/libdiscover/backends/SpkBackend/SpkTransaction.cpp b/libdiscover/backends/SpkBackend/SpkTransaction.cpp
+--- a/libdiscover/backends/SpkBackend/SpkTransaction.cpp	1970-01-01 03:00:00.000000000 +0300
++++ b/libdiscover/backends/SpkBackend/SpkTransaction.cpp	2026-12-19 07:55:33.839678712 +0200
+@@ -0,0 +1,99 @@
++/*
++ *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
++ *   SPDX-FileCopyrightText: 2026 Smech Labs contributors
++ *
++ *   SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
++ */
++
++#include "SpkTransaction.h"
++#include "SpkAuthActionFactory.h"
++#include "SpkBackend.h"
++#include "SpkResource.h"
++#include "spk_backend_logging.h"
++
++#include <KAuth/ExecuteJob>
++#include <KLocalizedString>
++
++SpkTransaction::SpkTransaction(SpkResource *res, Role role)
++    : SpkTransaction(res, {}, role)
++{
++}
++
++SpkTransaction::SpkTransaction(SpkResource *res, const AddonList &addons, Transaction::Role role)
++    : Transaction(res, role, addons)
++    , m_resource(res)
++    , m_backend(static_cast<SpkBackend *>(res->backend()))
++{
++    setCancellable(false);
++    setStatus(QueuedStatus);
++    startTransaction();
++}
++
++void SpkTransaction::proceed()
++{
++    startTransaction();
++}
++
++void SpkTransaction::cancel()
++{
++    setStatus(CancelledStatus);
++}
++
++void SpkTransaction::startTransaction()
++{
++    KAuth::ExecuteJob *reply = nullptr;
++    switch (role()) {
++    case InstallRole:
++        reply = ActionFactory::createInstallAction(m_resource->packageName());
++        break;
++    case RemoveRole:
++        reply = ActionFactory::createRemoveAction(m_resource->packageName());
++        break;
++    case ChangeAddonsRole:
++        qCWarning(LOG_SPK) << "add-ons are not supported";
++        break;
++    }
++    if (!reply) {
++        finishTransactionWithError(i18n("The package manager helper is not available"));
++        return;
++    }
++
++    QObject::connect(reply, &KAuth::ExecuteJob::result, this, [this](KJob *job) {
++        auto *reply = static_cast<KAuth::ExecuteJob *>(job);
++        if (reply->error() == 0) {
++            finishTransactionOK();
++            return;
++        }
++        QString message = reply->data().value(QLatin1String("errorString"), reply->errorString()).toString();
++        if (reply->error() == KAuth::ActionReply::Error::AuthorizationDeniedError) {
++            message = i18n("Authorization denied");
++        }
++        finishTransactionWithError(message);
++    });
++    QObject::connect(reply, &KAuth::ExecuteJob::percentChanged, this, [this](KJob *, unsigned long percent) {
++        if (percent >= 50 && role() == InstallRole) {
++            setStatus(CommittingStatus);
++        }
++        setProgress(static_cast<int>(percent));
++    });
++
++    setProgress(0);
++    setStatus(role() == InstallRole ? DownloadingStatus : CommittingStatus);
++    reply->start();
++}
++
++void SpkTransaction::finishTransactionOK()
++{
++    m_resource->setState(role() == RemoveRole ? AbstractResource::None : AbstractResource::Installed);
++    setStatus(DoneStatus);
++    m_backend->reload(); // versions, sizes and the updates list may have changed
++    deleteLater();
++}
++
++void SpkTransaction::finishTransactionWithError(const QString &errMsg)
++{
++    qCWarning(LOG_SPK) << "transaction failed:" << errMsg;
++    Q_EMIT passiveMessage(i18n("Error") + QStringLiteral(":\n") + errMsg);
++    setStatus(DoneWithErrorStatus);
++    deleteLater();
++}
+diff -ruN a/libdiscover/backends/SpkBackend/SpkTransaction.h b/libdiscover/backends/SpkBackend/SpkTransaction.h
+--- a/libdiscover/backends/SpkBackend/SpkTransaction.h	1970-01-01 03:00:00.000000000 +0300
++++ b/libdiscover/backends/SpkBackend/SpkTransaction.h	2026-12-19 07:55:33.800326594 +0200
+@@ -0,0 +1,36 @@
++/*
++ *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
++ *   SPDX-FileCopyrightText: 2026 Smech Labs contributors
++ *
++ *   SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
++ */
++
++#ifndef SPKTRANSACTION_H
++#define SPKTRANSACTION_H
++
++#include <Transaction/Transaction.h>
++
++class SpkBackend;
++class SpkResource;
++
++class SpkTransaction : public Transaction
++{
++    Q_OBJECT
++public:
++    SpkTransaction(SpkResource *res, Role role);
++    SpkTransaction(SpkResource *res, const AddonList &list, Role role);
++
++    void cancel() override;
++    void proceed() override;
++
++private Q_SLOTS:
++    void startTransaction();
++    void finishTransactionOK();
++    void finishTransactionWithError(const QString &errMsg);
++
++private:
++    SpkResource *m_resource;
++    SpkBackend *m_backend;
++};
++
++#endif
+diff -ruN a/libdiscover/backends/SpkBackend/SpkUpdater.cpp b/libdiscover/backends/SpkBackend/SpkUpdater.cpp
+--- a/libdiscover/backends/SpkBackend/SpkUpdater.cpp	1970-01-01 03:00:00.000000000 +0300
++++ b/libdiscover/backends/SpkBackend/SpkUpdater.cpp	2026-12-19 07:55:33.860326590 +0200
+@@ -0,0 +1,203 @@
++/*
++ *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
++ *   SPDX-FileCopyrightText: 2026 Smech Labs contributors
++ *
++ *   SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
++ */
++
++#include "SpkUpdater.h"
++#include "SpkAuthActionFactory.h"
++#include "SpkBackend.h"
++#include "SpkResource.h"
++#include "SpkRunner.h"
++#include "spk_backend_logging.h"
++
++#include <KAuth/ExecuteJob>
++#include <KLocalizedString>
++
++#include <QJsonArray>
++#include <QJsonObject>
++#include <QtConcurrentRun>
++
++SpkUpdater::SpkUpdater(SpkBackend *parent)
++    : AbstractBackendUpdater(parent)
++    , m_backend(parent)
++{
++}
++
++void SpkUpdater::prepare()
++{
++    // the marked set is what the user will upgrade; start with everything
++    m_marked = m_all;
++}
++
++bool SpkUpdater::hasUpdates() const
++{
++    return m_updatesCount > 0;
++}
++
++qreal SpkUpdater::progress() const
++{
++    return m_progress;
++}
++
++void SpkUpdater::removeResources(const QList<AbstractResource *> &apps)
++{
++    for (AbstractResource *a : apps) {
++        m_marked.remove(a);
++    }
++}
++
++void SpkUpdater::addResources(const QList<AbstractResource *> &apps)
++{
++    for (AbstractResource *a : apps) {
++        m_marked.insert(a);
++    }
++}
++
++QList<AbstractResource *> SpkUpdater::toUpdate() const
++{
++    return m_all.values();
++}
++
++QDateTime SpkUpdater::lastUpdate() const
++{
++    return m_lastUpdate;
++}
++
++bool SpkUpdater::isCancelable() const
++{
++    return false;
++}
++
++bool SpkUpdater::isProgressing() const
++{
++    return m_progressing;
++}
++
++bool SpkUpdater::isFetchingUpdates() const
++{
++    return m_backend->fetchingUpdatesProgress() != 100;
++}
++
++bool SpkUpdater::isMarked(AbstractResource *res) const
++{
++    return m_marked.contains(res);
++}
++
++void SpkUpdater::fetchChangelog() const
++{
++}
++
++double SpkUpdater::updateSize() const
++{
++    double sum = 0.0;
++    for (AbstractResource *res : m_marked) {
++        sum += res->size();
++    }
++    return sum;
++}
++
++quint64 SpkUpdater::downloadSpeed() const
++{
++    return 0;
++}
++
++void SpkUpdater::cancel()
++{
++}
++
++void SpkUpdater::proceed()
++{
++}
++
++void SpkUpdater::readUpgrades()
++{
++    const QJsonDocument doc = Spk::query({QStringLiteral("-C"), QStringLiteral("list"), QStringLiteral("updates")});
++    m_all.clear();
++    const auto resources = m_backend->resources();
++    for (const QJsonValue &v : doc.array()) {
++        const QJsonObject o = v.toObject();
++        SpkResource *res = resources.value(o.value(QLatin1String("name")).toString(), nullptr);
++        if (!res) {
++            continue;
++        }
++        res->setUpgradeTo(o.value(QLatin1String("evr")).toString());
++        res->setState(AbstractResource::Upgradeable);
++        m_all.insert(res);
++    }
++    m_marked = m_all;
++    if (m_updatesCount != m_all.size()) {
++        m_updatesCount = m_all.size();
++        Q_EMIT updatesCountChanged(m_updatesCount);
++    }
++}
++
++void SpkUpdater::startCheckForUpdates()
++{
++    KAuth::ExecuteJob *reply = ActionFactory::createUpdateAction();
++    if (!reply) {
++        Q_EMIT passiveMessage(i18n("The package manager helper is not available"));
++        Q_EMIT checkForUpdatesFinished();
++        return;
++    }
++    QObject::connect(reply, &KAuth::ExecuteJob::result, this, [this](KJob *job) {
++        if (job->error() == 0) {
++            m_lastUpdate = QDateTime::currentDateTime();
++        } else {
++            handleError(job);
++        }
++        m_progressing = false;
++        Q_EMIT progressingChanged(m_progressing);
++        Q_EMIT checkForUpdatesFinished();
++    });
++    QObject::connect(reply, &KAuth::ExecuteJob::percentChanged, this, [this](KJob *, unsigned long percent) {
++        Q_EMIT fetchingUpdatesProgressChanged(static_cast<int>(percent));
++        Q_EMIT progressChanged(static_cast<qreal>(percent));
++    });
++    m_progressing = true;
++    Q_EMIT progressingChanged(m_progressing);
++    reply->start();
++}
++
++void SpkUpdater::start()
++{
++    KAuth::ExecuteJob *reply = ActionFactory::createUpgradeAction();
++    if (!reply) {
++        Q_EMIT passiveMessage(i18n("The package manager helper is not available"));
++        return;
++    }
++    QObject::connect(reply, &KAuth::ExecuteJob::result, this, [this](KJob *job) {
++        if (job->error() != 0) {
++            handleError(job);
++        }
++        m_progressing = false;
++        Q_EMIT progressingChanged(m_progressing);
++        m_backend->reload();
++    });
++    QObject::connect(reply, &KAuth::ExecuteJob::percentChanged, this, [this](KJob *, unsigned long percent) {
++        if (qreal(percent) != m_progress) {
++            m_progress = qreal(percent);
++            Q_EMIT progressChanged(m_progress);
++        }
++    });
++    m_progressing = true;
++    m_progress = 0.0;
++    Q_EMIT progressingChanged(m_progressing);
++    reply->start();
++}
++
++void SpkUpdater::handleError(KJob *job)
++{
++    auto *reply = static_cast<KAuth::ExecuteJob *>(job);
++    if (reply->error() == KAuth::ActionReply::Error::AuthorizationDeniedError) {
++        Q_EMIT passiveMessage(i18n("Authorization denied"));
++        return;
++    }
++    QString message = reply->data().value(QLatin1String("errorString"), reply->errorString()).toString();
++    if (message.isEmpty()) {
++        message = reply->errorText();
++    }
++    qCWarning(LOG_SPK) << "helper error:" << message << reply->error();
++    Q_EMIT passiveMessage(i18n("Error") + QStringLiteral(":\n") + message);
++}
+diff -ruN a/libdiscover/backends/SpkBackend/SpkUpdater.h b/libdiscover/backends/SpkBackend/SpkUpdater.h
+--- a/libdiscover/backends/SpkBackend/SpkUpdater.h	1970-01-01 03:00:00.000000000 +0300
++++ b/libdiscover/backends/SpkBackend/SpkUpdater.h	2026-12-19 07:55:34.148326568 +0200
+@@ -0,0 +1,72 @@
++/*
++ *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
++ *   SPDX-FileCopyrightText: 2026 Smech Labs contributors
++ *
++ *   SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
++ */
++
++#ifndef SPKUPDATER_H
++#define SPKUPDATER_H
++
++#include "resources/AbstractBackendUpdater.h"
++
++#include <QDateTime>
++#include <QSet>
++
++class SpkBackend;
++class SpkResource;
++class KJob;
++
++class SpkUpdater : public AbstractBackendUpdater
++{
++    Q_OBJECT
++public:
++    explicit SpkUpdater(SpkBackend *parent);
++
++    void prepare() override;
++    bool hasUpdates() const override;
++    qreal progress() const override;
++    void removeResources(const QList<AbstractResource *> &apps) override;
++    void addResources(const QList<AbstractResource *> &apps) override;
++    QList<AbstractResource *> toUpdate() const override;
++    QDateTime lastUpdate() const override;
++    bool isCancelable() const override;
++    bool isProgressing() const override;
++    bool isMarked(AbstractResource *res) const override;
++    void fetchChangelog() const override;
++    double updateSize() const override;
++    quint64 downloadSpeed() const override;
++    bool isFetchingUpdates() const override;
++
++    int updatesCount() const
++    {
++        return m_updatesCount;
++    }
++    /// Ask spk (from its cache, unprivileged) which packages can be upgraded.
++    void readUpgrades();
++    /// Refresh the repository metadata as root, then report.
++    void startCheckForUpdates();
++
++public Q_SLOTS:
++    void cancel() override;
++    void start() override;
++    void proceed() override;
++
++Q_SIGNALS:
++    void updatesCountChanged(int count);
++    void checkForUpdatesFinished();
++    void fetchingUpdatesProgressChanged(int percent);
++
++private:
++    void handleError(KJob *job);
++
++    SpkBackend *m_backend;
++    QSet<AbstractResource *> m_all;
++    QSet<AbstractResource *> m_marked;
++    int m_updatesCount = 0;
++    bool m_progressing = false;
++    qreal m_progress = 0.0;
++    QDateTime m_lastUpdate;
++};
++
++#endif
+diff -ruN a/libdiscover/backends/SpkBackend/org.kde.discover.spkbackend.actions b/libdiscover/backends/SpkBackend/org.kde.discover.spkbackend.actions
+--- a/libdiscover/backends/SpkBackend/org.kde.discover.spkbackend.actions	1970-01-01 03:00:00.000000000 +0300
++++ b/libdiscover/backends/SpkBackend/org.kde.discover.spkbackend.actions	2026-12-19 07:55:33.952326584 +0200
+@@ -0,0 +1,5 @@
++[org.kde.discover.spkbackend.pkgmgmt]
++Name=Package management
++Description=Install, remove and upgrade packages
++Policy=auth_admin_keep
++Persistence=session
+diff -ruN a/libdiscover/backends/SpkBackend/spk-backend-categories.xml b/libdiscover/backends/SpkBackend/spk-backend-categories.xml
+--- a/libdiscover/backends/SpkBackend/spk-backend-categories.xml	1970-01-01 03:00:00.000000000 +0300
++++ b/libdiscover/backends/SpkBackend/spk-backend-categories.xml	2026-12-19 07:55:34.382341070 +0200
+@@ -0,0 +1,632 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<Menu>
++
++  <Menu>
++    <Name>All Applications</Name>
++    <Icon>applications-all</Icon>
++    <Top />
++    <Include>
++      <Or>
++        <!--All of them-->
++        <Category>Accessibility</Category>
++        <Category>AudioVideo</Category>
++        <Category>Development</Category>
++        <Category>Education</Category>
++        <Category>Engineering</Category>
++        <Category>Game</Category>
++        <Category>Graphics</Category>
++        <Category>Network</Category>
++        <Category>Office</Category>
++        <Category>Science</Category>
++        <Category>Settings</Category>
++        <Category>System</Category>
++        <Category>Utility</Category>
++      </Or>
++    </Include>
++  </Menu>
++
++  <Menu>
++    <Name>Utilities</Name>
++    <Icon>applications-utilities</Icon>
++    <Include>
++      <And>
++        <Category>Utility</Category>
++        <Not><Category>Accessibility</Category></Not>
++      </And>
++    </Include>
++  </Menu>
++
++  <Menu>
++    <Name>Accessibility</Name>
++    <Icon>preferences-desktop-accessibility</Icon>
++    <Include>
++      <And>
++        <Category>Accessibility</Category>
++        <Not><Category>Settings</Category></Not>
++      </And>
++    </Include>
++  </Menu>
++
++  <Menu>
++    <Name>Development</Name>
++    <Icon>applications-development</Icon>
++    <Include>
++      <Or>
++        <Category>Development</Category>
++      </Or>
++    </Include>
++
++    <Menu>
++      <Name>Debugging</Name>
++      <Icon>tools-report-bug</Icon>
++      <Include>
++        <And>
++          <Category>Debugger</Category>
++        </And>
++      </Include>
++    </Menu>
++
++    <Menu>
++      <Name>Graphic Interface Design</Name>
++      <Icon>interface</Icon>
++      <Include>
++        <And>
++          <Category>GUIDesigner</Category>
++        </And>
++      </Include>
++    </Menu>
++
++    <Menu>
++      <Name>IDEs</Name>
++      <Include>
++        <And>
++          <Category>IDE</Category>
++        </And>
++      </Include>
++    </Menu>
++
++    <Menu>
++      <Name>Localization</Name>
++      <Icon>preferences-desktop-locale</Icon>
++      <Include>
++        <And>
++          <Category>Translation</Category>
++        </And>
++      </Include>
++    </Menu>
++
++    <Menu>
++      <Name>Profiling</Name>
++      <Include>
++        <Or>
++          <Category>Profiling</Category>
++        </Or>
++      </Include>
++    </Menu>
++
++    <Menu>
++      <Name>Web Development</Name>
++      <Include>
++        <And>
++          <Category>WebDevelopment</Category>
++        </And>
++      </Include>
++      <Icon>applications-internet</Icon>
++    </Menu>
++
++  </Menu>
++
++  <Menu>
++    <Name>Education</Name>
++    <Icon>applications-education</Icon>
++    <Include>
++      <And>
++        <Category>Education</Category>
++      </And>
++    </Include>
++  </Menu>
++
++  <Menu>
++    <Name>Science &amp; Math</Name>
++    <Icon>applications-science</Icon>
++    <Include>
++      <Or>
++        <Category>Science</Category>
++        <Category>Engineering</Category>
++      </Or>
++    </Include>
++    <Menu>
++      <Name>Astronomy</Name>
++      <Icon>kstars_stars</Icon>
++      <Include>
++        <And>
++          <Category>Astronomy</Category>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Biology</Name>
++      <Include>
++        <And>
++          <Category>Biology</Category>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Chemistry</Name>
++      <Icon>applications-science</Icon>
++      <Include>
++        <And>
++          <Category>Chemistry</Category>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Computer Science and Robotics</Name>
++      <Icon>computer</Icon>
++      <Include>
++        <Or>
++          <Category>ArtificialIntelligence</Category>
++          <Category>ComputerScience</Category>
++          <Category>Robotics</Category>
++        </Or>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Electronics</Name>
++      <Icon>audio-card</Icon>
++      <Include>
++        <And>
++          <Category>Electronics</Category>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Engineering</Name>
++      <Icon>applications-engineering</Icon>
++      <Include>
++        <And>
++          <Category>Engineering</Category>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Geography</Name>
++      <Icon>globe</Icon>
++      <Include>
++        <And>
++          <Category>Geography</Category>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Geology</Name>
++      <Include>
++        <Or>
++          <Category>Geology</Category>
++          <Category>Geoscience</Category>
++        </Or>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Mathematics</Name>
++      <Icon>applications-education-mathematics</Icon>
++      <Include>
++        <Or>
++          <Category>DataVisualization</Category>
++          <Category>Math</Category>
++          <Category>NumericalAnalysis</Category>
++        </Or>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Physics</Name>
++      <Icon>applications-education-science</Icon>
++      <Include>
++        <And>
++          <Category>Physics</Category>
++        </And>
++      </Include>
++    </Menu>
++  </Menu>
++
++  <Menu>
++    <Name>Games</Name>
++    <Icon>applications-games</Icon>
++    <Include>
++      <And>
++        <Category>Game</Category>
++      </And>
++    </Include>
++
++    <Menu>
++      <Name>Arcade</Name>
++      <Icon>applications-games-arcade</Icon>
++      <Include>
++        <And>
++          <Category>ArcadeGame</Category>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Board Games</Name>
++      <Icon>applications-games-board</Icon>
++      <Include>
++        <And>
++          <Category>BoardGame</Category>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Card Games</Name>
++      <Icon>applications-games-card</Icon>
++      <Include>
++        <And>
++          <Category>CardGame</Category>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Puzzles</Name>
++      <Icon>applications-games</Icon>
++      <Include>
++        <And>
++          <Category>LogicGame</Category>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Role Playing</Name>
++      <Icon>applications-games</Icon>
++      <Include>
++        <And>
++          <Category>RolePlaying</Category>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Simulation</Name>
++      <Icon>applications-games-strategy</Icon>
++      <Include>
++        <And>
++          <Category>Simulation</Category>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Strategy</Name>
++      <Icon>applications-games-strategy</Icon>
++      <Include>
++        <And>
++          <Category>StrategyGame</Category>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Sports</Name>
++      <Icon>applications-games</Icon>
++      <Include>
++        <And>
++          <Category>SportsGame</Category>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Action</Name>
++      <Icon>applications-games</Icon>
++      <Include>
++        <And>
++          <Category>ActionGame</Category>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Emulators</Name>
++      <Icon>applications-games</Icon>
++      <Include>
++        <And>
++          <Category>Emulator</Category>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Launchers</Name>
++      <Icon>applications-games</Icon>
++      <Include>
++        <And>
++          <Category>LauncherStore</Category>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Tools</Name>
++      <Icon>applications-games</Icon>
++      <Include>
++        <And>
++          <Category>GameTool</Category>
++        </And>
++      </Include>
++    </Menu>
++
++  </Menu>
++
++
++  <Menu>
++    <Name>Graphics</Name>
++    <Icon>applications-graphics</Icon>
++    <Include>
++      <And>
++        <Category>Graphics</Category>
++      </And>
++    </Include>
++    <Menu>
++      <Name>3D</Name>
++      <Icon>draw-cuboid</Icon>
++      <Include>
++        <And>
++          <Category>3DGraphics</Category>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Drawing</Name>
++      <Icon>draw-freehand</Icon>
++      <Include>
++        <And>
++          <Category>VectorGraphics</Category>
++          <Not>
++            <Category>Viewer</Category>
++          </Not>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Painting and Editing</Name>
++      <Icon>draw-brush</Icon>
++      <Include>
++        <And>
++          <Category>RasterGraphics</Category>
++          <Not>
++              <Category>Viewer</Category>
++              <Category>Scanning</Category>
++          </Not>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Photography</Name>
++      <Icon>camera-photo</Icon>
++      <Include>
++        <And>
++          <Category>Photography</Category>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Publishing</Name>
++      <Icon>document-export</Icon>
++      <Include>
++        <And>
++          <Category>Publishing</Category>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Scanning and OCR</Name>
++      <Icon>preferences-devices-scanner</Icon>
++      <Include>
++        <Or>
++          <Category>Scanning</Category>
++          <Category>OCR</Category>
++        </Or>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Viewers</Name>
++      <Icon>graphics-viewer-document</Icon>
++      <Include>
++        <And>
++          <Category>Viewer</Category>
++        </And>
++      </Include>
++    </Menu>
++  </Menu>
++
++
++  <Menu>
++    <Name>Internet</Name>
++    <Icon>applications-internet</Icon>
++    <Include>
++      <And>
++        <Category>Network</Category>
++      </And>
++    </Include>
++    <Menu>
++      <Name>Chat</Name>
++      <Icon>kopete</Icon>
++      <Include>
++        <Or>
++          <Category>InstantMessaging</Category>
++          <Category>IRCClient</Category>
++        </Or>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>File Sharing</Name>
++      <Icon>document-share</Icon>
++      <Include>
++        <And>
++          <Category>FileTransfer</Category>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Mail</Name>
++      <Icon>internet-mail</Icon>
++      <Include>
++        <And>
++          <Category>Email</Category>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Web Browsers</Name>
++      <Icon>internet-web-browser</Icon>
++      <Include>
++        <And>
++          <Category>WebBrowser</Category>
++        </And>
++      </Include>
++    </Menu>
++  </Menu>
++
++
++  <Menu>
++    <Name>Multimedia</Name>
++    <Icon>applications-multimedia</Icon>
++    <Include>
++      <And>
++        <Category>AudioVideo</Category>
++      </And>
++    </Include>
++
++    <Menu>
++      <Name>Audio and Video Editors</Name>
++      <Icon>edit-cut</Icon>
++      <Include>
++        <And>
++          <Category>AudioVideoEditing</Category>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Audio Players</Name>
++      <Icon>audio-headphones</Icon>
++      <Include>
++        <And>
++          <Or>
++            <Category>AudioVideo</Category>
++            <Category>Audio</Category>
++          </Or>
++          <Not>
++            <Category>Video</Category>
++            <Category>AudioVideoEditing</Category>
++            <Category>DiscBurning</Category>
++            <Category>Music</Category>
++            <Category>Sequencer</Category>
++            <Category>Mixer</Category>
++            <Category>Utility</Category>
++          </Not>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Video Players</Name>
++      <Icon>applications-multimedia</Icon>
++      <Include>
++        <And>
++          <Or>
++            <Category>AudioVideo</Category>
++            <Category>Video</Category>
++          </Or>
++          <Not>
++            <Category>Audio</Category>
++            <Category>AudioVideoEditing</Category>
++            <Category>DiscBurning</Category>
++            <Category>Utility</Category>
++          </Not>
++        </And>
++      </Include>
++    </Menu>
++    <Menu>
++      <Name>Disc Burning</Name>
++      <Icon>tools-media-optical-burn-symbolic</Icon>
++      <Include>
++        <And>
++          <Category>DiscBurning</Category>
++        </And>
++      </Include>
++    </Menu>
++  </Menu>
++
++
++  <Menu>
++    <Name>Office</Name>
++    <Icon>applications-office</Icon>
++    <Include>
++      <And>
++        <Category>Office</Category>
++      </And>
++    </Include>
++  </Menu>
++
++  <Menu>
++    <Name>System</Name>
++    <Icon>applications-system</Icon>
++    <Include>
++      <Or>
++        <Category>Settings</Category>
++        <Category>System</Category>
++      </Or>
++    </Include>
++  </Menu>
++
++  <Menu>
++    <Name>Fonts</Name>
++    <Icon>font</Icon>
++    <Fonts />
++    <Include>
++      <And>
++        <Category>Fonts</Category>
++      </And>
++    </Include>
++  </Menu>
++
++  <Menu>
++    <Name>Hardware Drivers</Name>
++    <Icon>computer-laptop</Icon>
++    <Drivers />
++    <Include>
++      <And>
++        <Category>Drivers</Category>
++      </And>
++    </Include>
++  </Menu>
++
++  <Menu>
++    <Name>Plasma Addons</Name>
++    <Icon>plasma</Icon>
++    <Addons />
++    <OnlyShowIn>KDE</OnlyShowIn>
++
++    <Include>
++        <Or>
++            <AppstreamIdWildcard>org.kde.plasma.*</AppstreamIdWildcard>
++        </Or>
++    </Include>
++
++    <Menu>
++      <Name>Plasma Widgets</Name>
++      <Icon>plasma</Icon>
++      <Addons />
++      <Include>
++        <Or>
++            <AppstreamIdWildcard>org.kde.plasma.*</AppstreamIdWildcard>
++        </Or>
++      </Include>
++    </Menu>
++
++<!--
++    <Menu>
++      <Name>Fonts</Name>
++      <Icon>preferences-desktop-font</Icon>
++      <Include>
++        <And>
++            <Category>Fonts</Category>
++        </And>
++      </Include>
++    </Menu>
++-->
++  </Menu>
++
++</Menu>

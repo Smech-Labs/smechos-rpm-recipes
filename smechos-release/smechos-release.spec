@@ -5,7 +5,7 @@
 
 Name:           smechos-release
 Version:        1
-Release:        0.3%{?dist}
+Release:        0.4%{?dist}
 Summary:        SmechOS release files
 License:        MIT
 URL:            https://github.com/Smech-Labs/smechos-rpm-recipes
@@ -96,6 +96,14 @@ Obsoletes:      fedora-release-workstation < %{fedora_release_ceiling}
 Obsoletes:      fedora-release-wsl < %{fedora_release_ceiling}
 Obsoletes:      fedora-release-xfce < %{fedora_release_ceiling}
 
+# No SmechOS system pulls from Fedora (Smech, 2026-12-19): Fedora's repository definitions and keys are replaced, not shipped.
+Obsoletes:      fedora-repos < %{fedora_release_ceiling}
+Obsoletes:      fedora-repos-archive < %{fedora_release_ceiling}
+Obsoletes:      fedora-repos-modular < %{fedora_release_ceiling}
+Obsoletes:      fedora-repos-ostree < %{fedora_release_ceiling}
+Obsoletes:      fedora-repos-rawhide < %{fedora_release_ceiling}
+Obsoletes:      fedora-gpg-keys < %{fedora_release_ceiling}
+
 %description
 Identity files for SmechOS: /etc/os-release, the release strings, /etc/issue, the distribution macros and the
 repository definitions (/etc/yum.repos.d/smechos.repo) with their signing key
@@ -147,6 +155,9 @@ install -Dpm0644 %{SOURCE2} %{buildroot}%{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-s
 %{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-smechos
 
 %changelog
+* Sat Dec 19 2026 Smech <smech@smech.xyz> - 1-0.4
+- Obsolete fedora-repos* and fedora-gpg-keys: no SmechOS system pulls from Fedora's repositories.
+
 * Sat Dec 19 2026 Smech <smech@smech.xyz> - 1-0.3
 - Ship /etc/yum.repos.d/smechos.repo (rolling enabled, rolling-testing disabled) and the repository signing key
   (the development key for now; the production key replaces it).

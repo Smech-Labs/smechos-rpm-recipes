@@ -4,6 +4,7 @@ fedora-source:   https://src.fedoraproject.org/rpms/plasma-discover (rawhide)
 dist:            .smech1
 delta:           branding, vanilla
 changes:
+  - integration: patch plasma-discover-spk-backend.patch (from github.com/Smech-Labs/smechos-discover-spk): adds the spk backend, KAuth helper and categories; new subpackage plasma-discover-spk, recommended instead of -packagekit (SmechOS ships no PackageKit)
   - vanilla: dropped patch discover-pk-refresh-timer.patch: Fedora change: PackageKit refresh every 12 h
   - vanilla: dropped patch 0001-PackageKitBackend-always-return-highest-versioned-av.patch: Fedora workaround for its PackageKit backend; SmechOS replaces the backend with spk
   - branding: removed 1 line(s) matching ^Recommends:\s+fedora-appstream-metadata: Fedora's application catalog for Discover

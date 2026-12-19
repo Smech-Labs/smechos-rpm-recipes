@@ -23,6 +23,8 @@ Source10: discoverrc
 ## upstream patches
 
 ## downstream patches
+# SmechOS: the spk backend (github.com/Smech-Labs/smechos-discover-spk), replaces the PackageKit backend
+Patch100: plasma-discover-spk-backend.patch
 # Adjust periodic refresh from 1/24hr to 1/12hr
 # This ensures that it is checked at least once during the work day.
 # It is double the time that Fedora repos are set to in DNF (6h).
@@ -58,6 +60,7 @@ BuildRequires: pkgconfig(fwupd)
 BuildRequires: extra-cmake-modules
 BuildRequires: kf6-rpm-macros
 
+BuildRequires: cmake(KF6Auth)
 BuildRequires: cmake(KF6Config)
 BuildRequires: cmake(KF6CoreAddons)
 BuildRequires: cmake(KF6DBusAddons)
@@ -107,7 +110,7 @@ Requires: %{name}-libs%{?_isa} = %{version}-%{release}
 
 # Enable -packagekit and -flatpak by default
 # Fedora Kinoite will explicitely exclude -packagekit and -offline-updates
-Recommends: %{name}-packagekit = %{version}-%{release}
+Recommends: %{name}-spk = %{version}-%{release}
 Recommends: %{name}-flatpak = %{version}-%{release}
 
 %if 0%{?fedora} > 35
@@ -129,6 +132,16 @@ Summary: Runtime libraries for %{name}
 Requires: %{name} = %{version}-%{release}
 %description libs
 %{summary}.
+
+%package spk
+Summary: Plasma Discover spk support (SmechOS)
+Requires: %{name} = %{version}-%{release}
+Requires: %{name}-libs = %{version}-%{release}
+Requires: spk
+Supplements: (%{name} and spk)
+%description spk
+The Discover backend for spk, the SmechOS package manager: search, install, remove and upgrade through
+spk, with a polkit-protected helper for the changes that need root.
 
 %package packagekit
 Summary: Plasma Discover PackageKit support
@@ -278,6 +291,14 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/org.kde.discover.apps
 %dir %{_datadir}/libdiscover
 %dir %{_datadir}/libdiscover/categories
 %{_kf6_qtplugindir}/plasma/kcms/systemsettings/kcm_updates.so
+
+%files spk
+%{_kf6_qtplugindir}/discover/spk-backend.so
+%{_datadir}/libdiscover/categories/spk-backend-categories.xml
+%{_kf6_libexecdir}/kauth/spk_kauth_helper
+%{_datadir}/dbus-1/system.d/org.kde.discover.spkbackend.conf
+%{_datadir}/dbus-1/system-services/org.kde.discover.spkbackend.service
+%{_datadir}/polkit-1/actions/org.kde.discover.spkbackend.policy
 
 %files packagekit
 %{_kf6_metainfodir}/org.kde.discover.packagekit.appdata.xml
