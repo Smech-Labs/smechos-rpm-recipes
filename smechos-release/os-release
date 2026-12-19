@@ -1,15 +1,16 @@
 # SmechOS os-release, written to follow os-release(5):
 # https://www.freedesktop.org/software/systemd/man/latest/os-release.html
-NAME="SmechOS"
+NAME="smechos"
 PRETTY_NAME="@PRETTY_NAME@"
 ID=smechos
 ID_LIKE=fedora
-VERSION_ID=rolling
+VERSION_ID=@VERSION_ID@
 @BUILD_ID_LINE@
-ANSI_COLOR="0;34"
+ANSI_COLOR="0;38;2;80;140;220"
+DEFAULT_HOSTNAME="smechos"
 CPE_NAME="cpe:/o:smechlabs:smechos"
 HOME_URL="https://smechlabs.org/"
 DOCUMENTATION_URL="https://github.com/Smech-Labs/smechos-docs"
-BUG_REPORT_URL="https://github.com/Smech-Labs/smechos-rpm-recipes/issues"
+BUG_REPORT_URL="https://github.com/Smech-Labs/smechlabs-issues/issues"
 # vendor field (not part of the specification, prefixed as it asks): the Fedora branch this is rebuilt from
 SMECHOS_BASE_FEDORA=rawhide

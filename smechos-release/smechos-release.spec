@@ -2,15 +2,17 @@
 # Replaces fedora-release, fedora-release-common and fedora-release-identity-*.
 %global fedora_compat 46
 # The release package comes in three flavors (Smech, 2026-12-19), selected with --define "flavor <name>":
-#   rolling   (default)  PRETTY_NAME "SmechOS Rolling", no BUILD_ID: the moving branch
-#   testing              PRETTY_NAME "SmechOS Testing Branch", no BUILD_ID: the rolling-testing branch
-#   snappy               PRETTY_NAME "SmechOS Snappy <date>" and BUILD_ID=<date>: one snapshot; needs --define "build_date YYYYMMDD"
+#   rolling   (default)  PRETTY_NAME "SmechOS Rolling", VERSION_ID=rolling, no BUILD_ID field: the moving branch
+#   testing              PRETTY_NAME "SmechOS Testing Branch", VERSION_ID=rolling, no BUILD_ID field: rolling-testing
+#   snappy               PRETTY_NAME "SmechOS Snappy <date>", BUILD_ID=<date> and VERSION_ID=<date>: one snapshot;
+#                        needs --define "build_date YYYYMMDD"
 # The flavor is part of the release, so each repository carries its own build and a snapshot sorts above earlier ones.
 %{!?flavor:%global flavor rolling}
 %if "%{flavor}" == "snappy"
 %{!?build_date:%{error:the snappy flavor needs --define "build_date YYYYMMDD"}}
 %global pretty_name SmechOS Snappy %{build_date}
 %global build_id_line BUILD_ID=%{build_date}
+%global version_id %{build_date}
 %global flavor_tag snappy.%{build_date}
 %else
 %if "%{flavor}" == "testing"
@@ -19,12 +21,13 @@
 %global pretty_name SmechOS Rolling
 %endif
 %global build_id_line %{nil}
+%global version_id rolling
 %global flavor_tag %{flavor}
 %endif
 
 Name:           smechos-release
 Version:        1
-Release:        0.6.%{flavor_tag}%{?dist}
+Release:        0.7.%{flavor_tag}%{?dist}
 Summary:        SmechOS release files
 License:        MIT
 URL:            https://github.com/Smech-Labs/smechos-rpm-recipes
@@ -132,7 +135,7 @@ There is no artwork and no variant: SmechOS is vanilla.
 
 %install
 install -d %{buildroot}%{_prefix}/lib %{buildroot}%{_sysconfdir} %{buildroot}%{_rpmconfigdir}/macros.d
-sed -e 's|@PRETTY_NAME@|%{pretty_name}|' -e 's|^@BUILD_ID_LINE@$|%{build_id_line}|' -e '/^$/d' %{SOURCE3} > %{buildroot}%{_prefix}/lib/os-release
+sed -e 's|@PRETTY_NAME@|%{pretty_name}|' -e 's|@VERSION_ID@|%{version_id}|' -e 's|^@BUILD_ID_LINE@$|%{build_id_line}|' -e '/^$/d' %{SOURCE3} > %{buildroot}%{_prefix}/lib/os-release
 ln -s ../usr/lib/os-release %{buildroot}%{_sysconfdir}/os-release
 echo "SmechOS rolling" > %{buildroot}%{_prefix}/lib/system-release
 echo "cpe:/o:smechlabs:smechos" > %{buildroot}%{_prefix}/lib/system-release-cpe
@@ -163,12 +166,12 @@ f=%{buildroot}%{_prefix}/lib/os-release
   for i in $ID_LIKE; do printf '%s\n' "$i" | grep -E -x '[a-z0-9._-]+'; done
   # BUILD_ID exists only on a snappy snapshot, and then it is the date in PRETTY_NAME
   case '%{flavor}' in
-    snappy) printf '%s\n' "$BUILD_ID" | grep -E -x '[0-9]{8}'; test "$PRETTY_NAME" = "SmechOS Snappy $BUILD_ID" ;;
-    *) test -z "${BUILD_ID:-}"; test "$PRETTY_NAME" = '%{pretty_name}' ;;
+    snappy) printf '%s\n' "$BUILD_ID" | grep -E -x '[0-9]{8}'; test "$PRETTY_NAME" = "SmechOS Snappy $BUILD_ID"; test "$VERSION_ID" = "$BUILD_ID" ;;
+    *) test -z "${BUILD_ID:-}"; ! grep -q '^BUILD_ID' "$f"; test "$VERSION_ID" = rolling; test "$PRETTY_NAME" = '%{pretty_name}' ;;
   esac
   printf '%s\n' "$CPE_NAME" | grep -E -x 'cpe:/o:[^: ]+:[^: ]+'
   for u in "$HOME_URL" "$DOCUMENTATION_URL" "$BUG_REPORT_URL"; do printf '%s\n' "$u" | grep -E -x 'https://[^ ]+'; done
-  test "$ID" = smechos
+  test "$ID" = smechos && test "$NAME" = smechos
 )
 
 %files
@@ -186,6 +189,11 @@ f=%{buildroot}%{_prefix}/lib/os-release
 %{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-smechos
 
 %changelog
+* Sat Dec 19 2026 Smech <smech@smech.xyz> - 1-0.7
+- NAME is smechos. On a snappy snapshot VERSION_ID is the snapshot date, the same as BUILD_ID; the moving branches
+  have VERSION_ID=rolling and no BUILD_ID field at all.
+- Add DEFAULT_HOSTNAME and the blue ANSI_COLOR of the design; BUG_REPORT_URL is the Smech Labs issue tracker.
+
 * Sat Dec 19 2026 Smech <smech@smech.xyz> - 1-0.6
 - Build per flavor: rolling (PRETTY_NAME "SmechOS Rolling"), testing ("SmechOS Testing Branch") and snappy
   ("SmechOS Snappy <date>" with BUILD_ID=<date>). No BUILD_ID on the moving branches.
