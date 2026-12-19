@@ -12,5 +12,9 @@ CPE_NAME="cpe:/o:smechlabs:smechos"
 HOME_URL="https://smechlabs.org/"
 DOCUMENTATION_URL="https://github.com/Smech-Labs/smechos-docs"
 BUG_REPORT_URL="https://github.com/Smech-Labs/smechlabs-issues/issues"
-# vendor field (not part of the specification, prefixed as it asks): the Fedora branch this is rebuilt from
+# vendor fields (not part of the specification, prefixed as it asks)
+# the Fedora branch this is rebuilt from
 SMECHOS_BASE_FEDORA=rawhide
+# the channel of this build (rolling, rolling-testing or snappy) and its build date and time in UTC
+SMECH_CHANNEL=@SMECH_CHANNEL@
+SMECH_BUILD_ID=@SMECH_BUILD_ID@
