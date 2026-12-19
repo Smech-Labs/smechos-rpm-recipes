@@ -32,3 +32,5 @@ These are known and not done yet.
    dropped; check at the first login test that the session environment still comes up.
 
 8. **fastfetch.** The original SmechOS fastfetch files ship as `smechos-fastfetch` (config + logo in `/etc/xdg/fastfetch`); Fedora's `fastfetch` stays unmodified. `fastfetch` itself is not imported yet (add it to the import list). The config's Packages line still calls `spk`; check it against spk 2.7.0 (RPM mode).
+
+9. **Layout (planned, later).** All recipe folders will move into a `packages/` folder, here and in `smechos-rpm-recipes-upstream-rebuild`, so the root stops being cluttered. The import bot, the Copr tools (`plan.py`, `srpm-script.sh`, `drive.py`), the helper `tools/` and the docs all assume `<package>/` at the root today and change together when this happens.
