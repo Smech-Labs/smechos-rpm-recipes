@@ -1,6 +1,6 @@
 diff -ruN a/libdiscover/backends/CMakeLists.txt b/libdiscover/backends/CMakeLists.txt
 --- a/libdiscover/backends/CMakeLists.txt	2026-12-01 09:41:46.000000000 +0200
-+++ b/libdiscover/backends/CMakeLists.txt	2026-12-19 07:55:34.428326548 +0200
++++ b/libdiscover/backends/CMakeLists.txt	2026-12-19 08:13:48.260237252 +0200
 @@ -102,3 +102,8 @@
  if(BUILD_AlpineApkBackend AND ApkQt_FOUND)
      add_subdirectory(AlpineApkBackend)
@@ -12,8 +12,8 @@ diff -ruN a/libdiscover/backends/CMakeLists.txt b/libdiscover/backends/CMakeList
 +endif()
 diff -ruN a/libdiscover/backends/SpkBackend/CMakeLists.txt b/libdiscover/backends/SpkBackend/CMakeLists.txt
 --- a/libdiscover/backends/SpkBackend/CMakeLists.txt	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/CMakeLists.txt	2026-12-19 07:55:34.372215280 +0200
-@@ -0,0 +1,58 @@
++++ b/libdiscover/backends/SpkBackend/CMakeLists.txt	2026-12-19 08:13:48.200237256 +0200
+@@ -0,0 +1,62 @@
 +# SPDX-FileCopyrightText: 2026 Smech Labs contributors
 +# SPDX-License-Identifier: BSD-3-Clause
 +
@@ -72,9 +72,13 @@ diff -ruN a/libdiscover/backends/SpkBackend/CMakeLists.txt b/libdiscover/backend
 +# Discover reads the application categories from <backend name>-categories.xml (copy of the PackageKit one)
 +install(FILES spk-backend-categories.xml DESTINATION ${KDE_INSTALL_DATADIR}/libdiscover/categories)
 +install(TARGETS spk_kauth_helper DESTINATION ${KAUTH_HELPER_INSTALL_DIR})
++
++if (BUILD_TESTING)
++    add_subdirectory(autotests)
++endif()
 diff -ruN a/libdiscover/backends/SpkBackend/SpkAuthActionFactory.cpp b/libdiscover/backends/SpkBackend/SpkAuthActionFactory.cpp
 --- a/libdiscover/backends/SpkBackend/SpkAuthActionFactory.cpp	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkAuthActionFactory.cpp	2026-12-19 07:55:33.768356083 +0200
++++ b/libdiscover/backends/SpkBackend/SpkAuthActionFactory.cpp	2026-12-19 08:13:48.084237265 +0200
 @@ -0,0 +1,62 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -140,7 +144,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkAuthActionFactory.cpp b/libdiscov
 +}
 diff -ruN a/libdiscover/backends/SpkBackend/SpkAuthActionFactory.h b/libdiscover/backends/SpkBackend/SpkAuthActionFactory.h
 --- a/libdiscover/backends/SpkBackend/SpkAuthActionFactory.h	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkAuthActionFactory.h	2026-12-19 07:55:33.737068097 +0200
++++ b/libdiscover/backends/SpkBackend/SpkAuthActionFactory.h	2026-12-19 08:13:48.076237265 +0200
 @@ -0,0 +1,24 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -168,7 +172,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkAuthActionFactory.h b/libdiscover
 +#endif
 diff -ruN a/libdiscover/backends/SpkBackend/SpkAuthHelper.cpp b/libdiscover/backends/SpkBackend/SpkAuthHelper.cpp
 --- a/libdiscover/backends/SpkBackend/SpkAuthHelper.cpp	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkAuthHelper.cpp	2026-12-19 07:55:33.901435238 +0200
++++ b/libdiscover/backends/SpkBackend/SpkAuthHelper.cpp	2026-12-19 08:13:48.133555305 +0200
 @@ -0,0 +1,102 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -274,7 +278,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkAuthHelper.cpp b/libdiscover/back
 +KAUTH_HELPER_MAIN("org.kde.discover.spkbackend", SpkAuthHelper)
 diff -ruN a/libdiscover/backends/SpkBackend/SpkAuthHelper.h b/libdiscover/backends/SpkBackend/SpkAuthHelper.h
 --- a/libdiscover/backends/SpkBackend/SpkAuthHelper.h	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkAuthHelper.h	2026-12-19 07:55:33.891790364 +0200
++++ b/libdiscover/backends/SpkBackend/SpkAuthHelper.h	2026-12-19 08:13:48.123697641 +0200
 @@ -0,0 +1,24 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -302,8 +306,8 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkAuthHelper.h b/libdiscover/backen
 +#endif
 diff -ruN a/libdiscover/backends/SpkBackend/SpkBackend.cpp b/libdiscover/backends/SpkBackend/SpkBackend.cpp
 --- a/libdiscover/backends/SpkBackend/SpkBackend.cpp	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkBackend.cpp	2026-12-19 07:55:33.977119691 +0200
-@@ -0,0 +1,317 @@
++++ b/libdiscover/backends/SpkBackend/SpkBackend.cpp	2026-12-19 08:13:48.143957683 +0200
+@@ -0,0 +1,321 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
 + *   SPDX-FileCopyrightText: 2026 Smech Labs contributors
@@ -377,7 +381,10 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkBackend.cpp b/libdiscover/backend
 +    , m_reviews(new SpkReviewsBackend(this))
 +{
 +#ifndef QT_DEBUG
-+    const_cast<QLoggingCategory &>(LOG_SPK()).setEnabled(QtDebugMsg, false);
++    // debug messages are off in release builds unless SPK_DISCOVER_DEBUG is set
++    if (!qEnvironmentVariableIsSet("SPK_DISCOVER_DEBUG")) {
++        const_cast<QLoggingCategory &>(LOG_SPK()).setEnabled(QtDebugMsg, false);
++    }
 +#endif
 +    QObject::connect(m_updater, &SpkUpdater::updatesCountChanged, this, &SpkBackend::updatesCountChanged);
 +    QObject::connect(m_updater, &SpkUpdater::checkForUpdatesFinished, this, &SpkBackend::finishCheckForUpdates);
@@ -448,6 +455,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkBackend.cpp b/libdiscover/backend
 +void SpkBackend::onLoaded()
 +{
 +    const SpkLoadResult r = m_watcher.result();
++    qCDebug(LOG_SPK) << "loaded:" << r.installed.size() << "installed," << r.available.size() << "available, error:" << r.error;
 +    m_loadError = r.error;
 +
 +    QSet<QString> names;
@@ -623,7 +631,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkBackend.cpp b/libdiscover/backend
 +#include "SpkBackend.moc"
 diff -ruN a/libdiscover/backends/SpkBackend/SpkBackend.h b/libdiscover/backends/SpkBackend/SpkBackend.h
 --- a/libdiscover/backends/SpkBackend/SpkBackend.h	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkBackend.h	2026-12-19 07:55:34.288326559 +0200
++++ b/libdiscover/backends/SpkBackend/SpkBackend.h	2026-12-19 08:13:48.168237259 +0200
 @@ -0,0 +1,80 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -707,7 +715,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkBackend.h b/libdiscover/backends/
 +#endif
 diff -ruN a/libdiscover/backends/SpkBackend/SpkResource.cpp b/libdiscover/backends/SpkBackend/SpkResource.cpp
 --- a/libdiscover/backends/SpkBackend/SpkResource.cpp	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkResource.cpp	2026-12-19 07:55:34.307254246 +0200
++++ b/libdiscover/backends/SpkBackend/SpkResource.cpp	2026-12-19 08:13:48.176237258 +0200
 @@ -0,0 +1,257 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -968,7 +976,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkResource.cpp b/libdiscover/backen
 +}
 diff -ruN a/libdiscover/backends/SpkBackend/SpkResource.h b/libdiscover/backends/SpkBackend/SpkResource.h
 --- a/libdiscover/backends/SpkBackend/SpkResource.h	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkResource.h	2026-12-19 07:55:33.692326602 +0200
++++ b/libdiscover/backends/SpkBackend/SpkResource.h	2026-12-19 08:13:48.068753657 +0200
 @@ -0,0 +1,94 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -1066,7 +1074,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkResource.h b/libdiscover/backends
 +#endif
 diff -ruN a/libdiscover/backends/SpkBackend/SpkReviewsBackend.cpp b/libdiscover/backends/SpkBackend/SpkReviewsBackend.cpp
 --- a/libdiscover/backends/SpkBackend/SpkReviewsBackend.cpp	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkReviewsBackend.cpp	2026-12-19 07:55:34.004326580 +0200
++++ b/libdiscover/backends/SpkBackend/SpkReviewsBackend.cpp	2026-12-19 08:13:48.153340965 +0200
 @@ -0,0 +1,32 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -1102,7 +1110,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkReviewsBackend.cpp b/libdiscover/
 +}
 diff -ruN a/libdiscover/backends/SpkBackend/SpkReviewsBackend.h b/libdiscover/backends/SpkBackend/SpkReviewsBackend.h
 --- a/libdiscover/backends/SpkBackend/SpkReviewsBackend.h	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkReviewsBackend.h	2026-12-19 07:55:34.320326557 +0200
++++ b/libdiscover/backends/SpkBackend/SpkReviewsBackend.h	2026-12-19 08:13:48.188237258 +0200
 @@ -0,0 +1,74 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -1180,7 +1188,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkReviewsBackend.h b/libdiscover/ba
 +#endif
 diff -ruN a/libdiscover/backends/SpkBackend/SpkRunner.h b/libdiscover/backends/SpkBackend/SpkRunner.h
 --- a/libdiscover/backends/SpkBackend/SpkRunner.h	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkRunner.h	2026-12-19 07:55:33.668326603 +0200
++++ b/libdiscover/backends/SpkBackend/SpkRunner.h	2026-12-19 08:13:48.056237267 +0200
 @@ -0,0 +1,90 @@
 +/*
 + *   SPDX-FileCopyrightText: 2026 Smech Labs contributors
@@ -1274,7 +1282,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkRunner.h b/libdiscover/backends/S
 +#endif
 diff -ruN a/libdiscover/backends/SpkBackend/SpkTransaction.cpp b/libdiscover/backends/SpkBackend/SpkTransaction.cpp
 --- a/libdiscover/backends/SpkBackend/SpkTransaction.cpp	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkTransaction.cpp	2026-12-19 07:55:33.839678712 +0200
++++ b/libdiscover/backends/SpkBackend/SpkTransaction.cpp	2026-12-19 08:13:48.104676851 +0200
 @@ -0,0 +1,99 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -1377,7 +1385,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkTransaction.cpp b/libdiscover/bac
 +}
 diff -ruN a/libdiscover/backends/SpkBackend/SpkTransaction.h b/libdiscover/backends/SpkBackend/SpkTransaction.h
 --- a/libdiscover/backends/SpkBackend/SpkTransaction.h	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkTransaction.h	2026-12-19 07:55:33.800326594 +0200
++++ b/libdiscover/backends/SpkBackend/SpkTransaction.h	2026-12-19 08:13:48.095809042 +0200
 @@ -0,0 +1,36 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -1417,7 +1425,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkTransaction.h b/libdiscover/backe
 +#endif
 diff -ruN a/libdiscover/backends/SpkBackend/SpkUpdater.cpp b/libdiscover/backends/SpkBackend/SpkUpdater.cpp
 --- a/libdiscover/backends/SpkBackend/SpkUpdater.cpp	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkUpdater.cpp	2026-12-19 07:55:33.860326590 +0200
++++ b/libdiscover/backends/SpkBackend/SpkUpdater.cpp	2026-12-19 08:13:48.112870844 +0200
 @@ -0,0 +1,203 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -1624,7 +1632,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkUpdater.cpp b/libdiscover/backend
 +}
 diff -ruN a/libdiscover/backends/SpkBackend/SpkUpdater.h b/libdiscover/backends/SpkBackend/SpkUpdater.h
 --- a/libdiscover/backends/SpkBackend/SpkUpdater.h	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkUpdater.h	2026-12-19 07:55:34.148326568 +0200
++++ b/libdiscover/backends/SpkBackend/SpkUpdater.h	2026-12-19 08:13:48.160237259 +0200
 @@ -0,0 +1,72 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -1698,18 +1706,124 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkUpdater.h b/libdiscover/backends/
 +};
 +
 +#endif
+diff -ruN a/libdiscover/backends/SpkBackend/autotests/CMakeLists.txt b/libdiscover/backends/SpkBackend/autotests/CMakeLists.txt
+--- a/libdiscover/backends/SpkBackend/autotests/CMakeLists.txt	1970-01-01 03:00:00.000000000 +0300
++++ b/libdiscover/backends/SpkBackend/autotests/CMakeLists.txt	2026-12-19 08:13:48.256237253 +0200
+@@ -0,0 +1,5 @@
++# SPDX-FileCopyrightText: 2026 Smech Labs contributors
++# SPDX-License-Identifier: BSD-3-Clause
++
++find_package(Qt6 REQUIRED COMPONENTS Test)
++add_unit_test(SpkBackendTest SpkBackendTest.cpp)
+diff -ruN a/libdiscover/backends/SpkBackend/autotests/SpkBackendTest.cpp b/libdiscover/backends/SpkBackend/autotests/SpkBackendTest.cpp
+--- a/libdiscover/backends/SpkBackend/autotests/SpkBackendTest.cpp	1970-01-01 03:00:00.000000000 +0300
++++ b/libdiscover/backends/SpkBackend/autotests/SpkBackendTest.cpp	2026-12-19 08:13:48.244237254 +0200
+@@ -0,0 +1,93 @@
++/*
++ *   SPDX-FileCopyrightText: 2026 Smech Labs contributors
++ *
++ *   SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
++ */
++
++// Loads the spk backend plugin the way Discover does and asks it for Firefox.
++// Environment: SPK_BACKEND_PLUGIN (path of spk-backend.so), SPK_BINARY (a spk wrapper with a test repository, see
++// tests/make-test-env.sh), and the AppStream catalog entry for org.mozilla.firefox installed under /var/cache/swcatalog.
++
++#include <QPluginLoader>
++#include <QSignalSpy>
++#include <QTest>
++
++#include <resources/AbstractResource.h>
++#include <resources/AbstractResourcesBackend.h>
++
++class SpkBackendTest : public QObject
++{
++    Q_OBJECT
++private Q_SLOTS:
++    void initTestCase()
++    {
++        QPluginLoader loader(QString::fromLocal8Bit(qgetenv("SPK_BACKEND_PLUGIN")));
++        auto *factory = qobject_cast<AbstractResourcesBackendFactory *>(loader.instance());
++        QVERIFY2(factory, qPrintable(loader.errorString()));
++        const auto backends = factory->newInstance(this, QStringLiteral("spk-backend"));
++        QCOMPARE(backends.size(), 1);
++        m_backend = backends.first();
++        QVERIFY(m_backend->isValid());
++        // the backend reports 100 once spk's packages and the AppStream catalog are loaded
++        QTRY_COMPARE_WITH_TIMEOUT(m_backend->fetchingUpdatesProgress(), 100, 120000);
++        QVERIFY(m_backend->hasApplications());
++        QCOMPARE(m_backend->name(), QStringLiteral("spk-backend"));
++    }
++
++    void findsFirefoxByAppStreamUrl()
++    {
++        AbstractResourcesBackend::Filters f;
++        f.resourceUrl = QUrl(QStringLiteral("appstream://org.mozilla.firefox"));
++        auto *stream = m_backend->search(f);
++        QVector<StreamResult> found;
++        connect(stream, &ResultsStream::resourcesFound, this, [&found](const QVector<StreamResult> &r) {
++            found += r;
++        });
++        QSignalSpy destroyed(stream, &QObject::destroyed);
++        QTRY_VERIFY_WITH_TIMEOUT(!found.isEmpty() || destroyed.count() > 0, 10000);
++        QCOMPARE(found.size(), 1);
++        AbstractResource *res = found.first().resource;
++        QCOMPARE(res->name(), QStringLiteral("Firefox")); // from the AppStream catalog
++        QCOMPARE(res->packageName(), QStringLiteral("firefox")); // from spk
++        QCOMPARE(res->appstreamId(), QStringLiteral("org.mozilla.firefox"));
++        QCOMPARE(res->backend(), m_backend);
++        QCOMPARE(res->state(), AbstractResource::None);
++        QVERIFY(!res->isInstalled());
++        QCOMPARE(res->availableVersion(), QStringLiteral("150.0-1.smech1"));
++        QCOMPARE(res->type(), AbstractResource::Application);
++        QVERIFY(res->hasCategory(QStringLiteral("WebBrowser")));
++        QVERIFY(res->size() > 0);
++    }
++
++    void findsFirefoxBySearchText()
++    {
++        AbstractResourcesBackend::Filters f;
++        f.search = QStringLiteral("firefox");
++        auto *stream = m_backend->search(f);
++        QVector<StreamResult> found;
++        connect(stream, &ResultsStream::resourcesFound, this, [&found](const QVector<StreamResult> &r) {
++            found += r;
++        });
++        QTRY_VERIFY_WITH_TIMEOUT(!found.isEmpty(), 10000);
++        QCOMPARE(found.first().resource->packageName(), QStringLiteral("firefox"));
++    }
++
++    void unknownApplicationIsNotFound()
++    {
++        AbstractResourcesBackend::Filters f;
++        f.resourceUrl = QUrl(QStringLiteral("appstream://org.example.nothing"));
++        auto *stream = m_backend->search(f);
++        QVector<StreamResult> found;
++        connect(stream, &ResultsStream::resourcesFound, this, [&found](const QVector<StreamResult> &r) {
++            found += r;
++        });
++        QTest::qWait(500);
++        QVERIFY(found.isEmpty());
++    }
++
++private:
++    AbstractResourcesBackend *m_backend = nullptr;
++};
++
++QTEST_MAIN(SpkBackendTest)
++#include "SpkBackendTest.moc"
 diff -ruN a/libdiscover/backends/SpkBackend/org.kde.discover.spkbackend.actions b/libdiscover/backends/SpkBackend/org.kde.discover.spkbackend.actions
 --- a/libdiscover/backends/SpkBackend/org.kde.discover.spkbackend.actions	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/org.kde.discover.spkbackend.actions	2026-12-19 07:55:33.952326584 +0200
++++ b/libdiscover/backends/SpkBackend/org.kde.discover.spkbackend.actions	2026-12-19 08:13:48.224355423 +0200
 @@ -0,0 +1,5 @@
 +[org.kde.discover.spkbackend.pkgmgmt]
 +Name=Package management
 +Description=Install, remove and upgrade packages
-+Policy=auth_admin_keep
++Policy=auth_admin
 +Persistence=session
 diff -ruN a/libdiscover/backends/SpkBackend/spk-backend-categories.xml b/libdiscover/backends/SpkBackend/spk-backend-categories.xml
 --- a/libdiscover/backends/SpkBackend/spk-backend-categories.xml	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/spk-backend-categories.xml	2026-12-19 07:55:34.382341070 +0200
++++ b/libdiscover/backends/SpkBackend/spk-backend-categories.xml	2026-12-19 08:13:48.215050090 +0200
 @@ -0,0 +1,632 @@
 +<?xml version="1.0" encoding="UTF-8"?>
 +<Menu>
