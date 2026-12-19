@@ -1,6 +1,6 @@
 diff -ruN a/libdiscover/backends/CMakeLists.txt b/libdiscover/backends/CMakeLists.txt
 --- a/libdiscover/backends/CMakeLists.txt	2026-12-01 09:41:46.000000000 +0200
-+++ b/libdiscover/backends/CMakeLists.txt	2026-12-19 08:13:48.260237252 +0200
++++ b/libdiscover/backends/CMakeLists.txt	2026-12-19 10:02:49.787907353 +0200
 @@ -102,3 +102,8 @@
  if(BUILD_AlpineApkBackend AND ApkQt_FOUND)
      add_subdirectory(AlpineApkBackend)
@@ -12,7 +12,7 @@ diff -ruN a/libdiscover/backends/CMakeLists.txt b/libdiscover/backends/CMakeList
 +endif()
 diff -ruN a/libdiscover/backends/SpkBackend/CMakeLists.txt b/libdiscover/backends/SpkBackend/CMakeLists.txt
 --- a/libdiscover/backends/SpkBackend/CMakeLists.txt	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/CMakeLists.txt	2026-12-19 08:13:48.200237256 +0200
++++ b/libdiscover/backends/SpkBackend/CMakeLists.txt	2026-12-19 10:02:49.743628523 +0200
 @@ -0,0 +1,62 @@
 +# SPDX-FileCopyrightText: 2026 Smech Labs contributors
 +# SPDX-License-Identifier: BSD-3-Clause
@@ -78,7 +78,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/CMakeLists.txt b/libdiscover/backend
 +endif()
 diff -ruN a/libdiscover/backends/SpkBackend/SpkAuthActionFactory.cpp b/libdiscover/backends/SpkBackend/SpkAuthActionFactory.cpp
 --- a/libdiscover/backends/SpkBackend/SpkAuthActionFactory.cpp	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkAuthActionFactory.cpp	2026-12-19 08:13:48.084237265 +0200
++++ b/libdiscover/backends/SpkBackend/SpkAuthActionFactory.cpp	2026-12-19 10:02:49.651257755 +0200
 @@ -0,0 +1,62 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -144,7 +144,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkAuthActionFactory.cpp b/libdiscov
 +}
 diff -ruN a/libdiscover/backends/SpkBackend/SpkAuthActionFactory.h b/libdiscover/backends/SpkBackend/SpkAuthActionFactory.h
 --- a/libdiscover/backends/SpkBackend/SpkAuthActionFactory.h	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkAuthActionFactory.h	2026-12-19 08:13:48.076237265 +0200
++++ b/libdiscover/backends/SpkBackend/SpkAuthActionFactory.h	2026-12-19 10:02:49.643236067 +0200
 @@ -0,0 +1,24 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -172,7 +172,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkAuthActionFactory.h b/libdiscover
 +#endif
 diff -ruN a/libdiscover/backends/SpkBackend/SpkAuthHelper.cpp b/libdiscover/backends/SpkBackend/SpkAuthHelper.cpp
 --- a/libdiscover/backends/SpkBackend/SpkAuthHelper.cpp	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkAuthHelper.cpp	2026-12-19 08:13:48.133555305 +0200
++++ b/libdiscover/backends/SpkBackend/SpkAuthHelper.cpp	2026-12-19 10:02:49.679766253 +0200
 @@ -0,0 +1,102 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -278,7 +278,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkAuthHelper.cpp b/libdiscover/back
 +KAUTH_HELPER_MAIN("org.kde.discover.spkbackend", SpkAuthHelper)
 diff -ruN a/libdiscover/backends/SpkBackend/SpkAuthHelper.h b/libdiscover/backends/SpkBackend/SpkAuthHelper.h
 --- a/libdiscover/backends/SpkBackend/SpkAuthHelper.h	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkAuthHelper.h	2026-12-19 08:13:48.123697641 +0200
++++ b/libdiscover/backends/SpkBackend/SpkAuthHelper.h	2026-12-19 10:02:49.675494310 +0200
 @@ -0,0 +1,24 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -306,7 +306,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkAuthHelper.h b/libdiscover/backen
 +#endif
 diff -ruN a/libdiscover/backends/SpkBackend/SpkBackend.cpp b/libdiscover/backends/SpkBackend/SpkBackend.cpp
 --- a/libdiscover/backends/SpkBackend/SpkBackend.cpp	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkBackend.cpp	2026-12-19 08:13:48.143957683 +0200
++++ b/libdiscover/backends/SpkBackend/SpkBackend.cpp	2026-12-19 10:02:49.747766248 +0200
 @@ -0,0 +1,321 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -348,7 +348,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkBackend.cpp b/libdiscover/backend
 +    SpkPackage p;
 +    p.name = o.value(QLatin1String("name")).toString();
 +    p.arch = o.value(QLatin1String("arch")).toString();
-+    p.evr = o.value(QLatin1String("evr")).toString();
++    p.rpmevr = o.value(QLatin1String("rpmevr")).toString();
 +    p.repo = o.value(QLatin1String("repo")).toString();
 +    p.summary = o.value(QLatin1String("summary")).toString();
 +    p.description = o.value(QLatin1String("description")).toString();
@@ -631,7 +631,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkBackend.cpp b/libdiscover/backend
 +#include "SpkBackend.moc"
 diff -ruN a/libdiscover/backends/SpkBackend/SpkBackend.h b/libdiscover/backends/SpkBackend/SpkBackend.h
 --- a/libdiscover/backends/SpkBackend/SpkBackend.h	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkBackend.h	2026-12-19 08:13:48.168237259 +0200
++++ b/libdiscover/backends/SpkBackend/SpkBackend.h	2026-12-19 10:02:49.714961109 +0200
 @@ -0,0 +1,80 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -715,7 +715,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkBackend.h b/libdiscover/backends/
 +#endif
 diff -ruN a/libdiscover/backends/SpkBackend/SpkResource.cpp b/libdiscover/backends/SpkBackend/SpkResource.cpp
 --- a/libdiscover/backends/SpkBackend/SpkResource.cpp	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkResource.cpp	2026-12-19 08:13:48.176237258 +0200
++++ b/libdiscover/backends/SpkBackend/SpkResource.cpp	2026-12-19 10:02:49.719766250 +0200
 @@ -0,0 +1,257 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -762,12 +762,12 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkResource.cpp b/libdiscover/backen
 +    if (!m_upgradeTo.isEmpty()) {
 +        return m_upgradeTo;
 +    }
-+    return m_available.isValid() ? m_available.evr : m_installed.evr;
++    return m_available.isValid() ? m_available.rpmevr : m_installed.rpmevr;
 +}
 +
 +QString SpkResource::installedVersion() const
 +{
-+    return m_installed.evr;
++    return m_installed.rpmevr;
 +}
 +
 +bool SpkResource::hasCategory(const QString &category) const
@@ -911,9 +911,9 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkResource.cpp b/libdiscover/backen
 +    m_upgradeTo.clear();
 +}
 +
-+void SpkResource::setUpgradeTo(const QString &evr)
++void SpkResource::setUpgradeTo(const QString &rpmevr)
 +{
-+    m_upgradeTo = evr;
++    m_upgradeTo = rpmevr;
 +}
 +
 +void SpkResource::setAppStreamData(const AppStream::Component &component)
@@ -976,7 +976,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkResource.cpp b/libdiscover/backen
 +}
 diff -ruN a/libdiscover/backends/SpkBackend/SpkResource.h b/libdiscover/backends/SpkBackend/SpkResource.h
 --- a/libdiscover/backends/SpkBackend/SpkResource.h	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkResource.h	2026-12-19 08:13:48.068753657 +0200
++++ b/libdiscover/backends/SpkBackend/SpkResource.h	2026-12-19 10:02:49.736362392 +0200
 @@ -0,0 +1,94 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -995,7 +995,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkResource.h b/libdiscover/backends
 +struct SpkPackage {
 +    QString name;
 +    QString arch;
-+    QString evr;
++    QString rpmevr;
 +    QString repo;
 +    QString summary;
 +    QString description;
@@ -1054,7 +1054,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkResource.h b/libdiscover/backends
 +    /// Update what is known about the package after a refresh.
 +    void setPackages(const SpkPackage &installed, const SpkPackage &available);
 +    void setAppStreamData(const AppStream::Component &component);
-+    void setUpgradeTo(const QString &evr);
++    void setUpgradeTo(const QString &rpmevr);
 +
 +private:
 +    bool hasAppStreamData() const;
@@ -1074,7 +1074,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkResource.h b/libdiscover/backends
 +#endif
 diff -ruN a/libdiscover/backends/SpkBackend/SpkReviewsBackend.cpp b/libdiscover/backends/SpkBackend/SpkReviewsBackend.cpp
 --- a/libdiscover/backends/SpkBackend/SpkReviewsBackend.cpp	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkReviewsBackend.cpp	2026-12-19 08:13:48.153340965 +0200
++++ b/libdiscover/backends/SpkBackend/SpkReviewsBackend.cpp	2026-12-19 10:02:49.700306235 +0200
 @@ -0,0 +1,32 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -1110,7 +1110,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkReviewsBackend.cpp b/libdiscover/
 +}
 diff -ruN a/libdiscover/backends/SpkBackend/SpkReviewsBackend.h b/libdiscover/backends/SpkBackend/SpkReviewsBackend.h
 --- a/libdiscover/backends/SpkBackend/SpkReviewsBackend.h	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkReviewsBackend.h	2026-12-19 08:13:48.188237258 +0200
++++ b/libdiscover/backends/SpkBackend/SpkReviewsBackend.h	2026-12-19 10:02:49.727766249 +0200
 @@ -0,0 +1,74 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -1188,7 +1188,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkReviewsBackend.h b/libdiscover/ba
 +#endif
 diff -ruN a/libdiscover/backends/SpkBackend/SpkRunner.h b/libdiscover/backends/SpkBackend/SpkRunner.h
 --- a/libdiscover/backends/SpkBackend/SpkRunner.h	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkRunner.h	2026-12-19 08:13:48.056237267 +0200
++++ b/libdiscover/backends/SpkBackend/SpkRunner.h	2026-12-19 10:02:49.635267485 +0200
 @@ -0,0 +1,90 @@
 +/*
 + *   SPDX-FileCopyrightText: 2026 Smech Labs contributors
@@ -1282,7 +1282,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkRunner.h b/libdiscover/backends/S
 +#endif
 diff -ruN a/libdiscover/backends/SpkBackend/SpkTransaction.cpp b/libdiscover/backends/SpkBackend/SpkTransaction.cpp
 --- a/libdiscover/backends/SpkBackend/SpkTransaction.cpp	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkTransaction.cpp	2026-12-19 08:13:48.104676851 +0200
++++ b/libdiscover/backends/SpkBackend/SpkTransaction.cpp	2026-12-19 10:02:49.667698150 +0200
 @@ -0,0 +1,99 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -1385,7 +1385,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkTransaction.cpp b/libdiscover/bac
 +}
 diff -ruN a/libdiscover/backends/SpkBackend/SpkTransaction.h b/libdiscover/backends/SpkBackend/SpkTransaction.h
 --- a/libdiscover/backends/SpkBackend/SpkTransaction.h	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkTransaction.h	2026-12-19 08:13:48.095809042 +0200
++++ b/libdiscover/backends/SpkBackend/SpkTransaction.h	2026-12-19 10:02:49.660316348 +0200
 @@ -0,0 +1,36 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -1425,7 +1425,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkTransaction.h b/libdiscover/backe
 +#endif
 diff -ruN a/libdiscover/backends/SpkBackend/SpkUpdater.cpp b/libdiscover/backends/SpkBackend/SpkUpdater.cpp
 --- a/libdiscover/backends/SpkBackend/SpkUpdater.cpp	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkUpdater.cpp	2026-12-19 08:13:48.112870844 +0200
++++ b/libdiscover/backends/SpkBackend/SpkUpdater.cpp	2026-12-19 10:02:49.690927446 +0200
 @@ -0,0 +1,203 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -1551,7 +1551,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkUpdater.cpp b/libdiscover/backend
 +        if (!res) {
 +            continue;
 +        }
-+        res->setUpgradeTo(o.value(QLatin1String("evr")).toString());
++        res->setUpgradeTo(o.value(QLatin1String("rpmevr")).toString());
 +        res->setState(AbstractResource::Upgradeable);
 +        m_all.insert(res);
 +    }
@@ -1632,7 +1632,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkUpdater.cpp b/libdiscover/backend
 +}
 diff -ruN a/libdiscover/backends/SpkBackend/SpkUpdater.h b/libdiscover/backends/SpkBackend/SpkUpdater.h
 --- a/libdiscover/backends/SpkBackend/SpkUpdater.h	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/SpkUpdater.h	2026-12-19 08:13:48.160237259 +0200
++++ b/libdiscover/backends/SpkBackend/SpkUpdater.h	2026-12-19 10:02:49.708019718 +0200
 @@ -0,0 +1,72 @@
 +/*
 + *   SPDX-FileCopyrightText: 2020 Alexey Minnekhanov <alexey.min@gmail.com>
@@ -1708,7 +1708,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/SpkUpdater.h b/libdiscover/backends/
 +#endif
 diff -ruN a/libdiscover/backends/SpkBackend/autotests/CMakeLists.txt b/libdiscover/backends/SpkBackend/autotests/CMakeLists.txt
 --- a/libdiscover/backends/SpkBackend/autotests/CMakeLists.txt	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/autotests/CMakeLists.txt	2026-12-19 08:13:48.256237253 +0200
++++ b/libdiscover/backends/SpkBackend/autotests/CMakeLists.txt	2026-12-19 10:02:49.787907353 +0200
 @@ -0,0 +1,5 @@
 +# SPDX-FileCopyrightText: 2026 Smech Labs contributors
 +# SPDX-License-Identifier: BSD-3-Clause
@@ -1717,7 +1717,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/autotests/CMakeLists.txt b/libdiscov
 +add_unit_test(SpkBackendTest SpkBackendTest.cpp)
 diff -ruN a/libdiscover/backends/SpkBackend/autotests/SpkBackendTest.cpp b/libdiscover/backends/SpkBackend/autotests/SpkBackendTest.cpp
 --- a/libdiscover/backends/SpkBackend/autotests/SpkBackendTest.cpp	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/autotests/SpkBackendTest.cpp	2026-12-19 08:13:48.244237254 +0200
++++ b/libdiscover/backends/SpkBackend/autotests/SpkBackendTest.cpp	2026-12-19 10:02:49.779624004 +0200
 @@ -0,0 +1,93 @@
 +/*
 + *   SPDX-FileCopyrightText: 2026 Smech Labs contributors
@@ -1814,7 +1814,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/autotests/SpkBackendTest.cpp b/libdi
 +#include "SpkBackendTest.moc"
 diff -ruN a/libdiscover/backends/SpkBackend/org.kde.discover.spkbackend.actions b/libdiscover/backends/SpkBackend/org.kde.discover.spkbackend.actions
 --- a/libdiscover/backends/SpkBackend/org.kde.discover.spkbackend.actions	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/org.kde.discover.spkbackend.actions	2026-12-19 08:13:48.224355423 +0200
++++ b/libdiscover/backends/SpkBackend/org.kde.discover.spkbackend.actions	2026-12-19 10:02:49.764941658 +0200
 @@ -0,0 +1,5 @@
 +[org.kde.discover.spkbackend.pkgmgmt]
 +Name=Package management
@@ -1823,7 +1823,7 @@ diff -ruN a/libdiscover/backends/SpkBackend/org.kde.discover.spkbackend.actions 
 +Persistence=session
 diff -ruN a/libdiscover/backends/SpkBackend/spk-backend-categories.xml b/libdiscover/backends/SpkBackend/spk-backend-categories.xml
 --- a/libdiscover/backends/SpkBackend/spk-backend-categories.xml	1970-01-01 03:00:00.000000000 +0300
-+++ b/libdiscover/backends/SpkBackend/spk-backend-categories.xml	2026-12-19 08:13:48.215050090 +0200
++++ b/libdiscover/backends/SpkBackend/spk-backend-categories.xml	2026-12-19 10:02:49.755766248 +0200
 @@ -0,0 +1,632 @@
 +<?xml version="1.0" encoding="UTF-8"?>
 +<Menu>
