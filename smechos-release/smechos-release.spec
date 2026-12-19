@@ -36,7 +36,7 @@
 
 Name:           smechos-release
 Version:        1
-Release:        0.9.%{flavor_tag}%{?dist}
+Release:        0.10.%{flavor_tag}%{?dist}
 Summary:        SmechOS release files
 License:        MIT
 URL:            https://github.com/Smech-Labs/smechos-rpm-recipes
@@ -204,6 +204,9 @@ f=%{buildroot}%{_prefix}/lib/os-release
 %{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-smechos
 
 %changelog
+* Sat Dec 19 2026 Smech <smech@smech.xyz> - 1-0.10
+- Rename the vendor field SMECHOS_BASE_FEDORA to SMECH_BASE_FEDORA, so all SmechOS fields share the SMECH_ prefix.
+
 * Sat Dec 19 2026 Smech <smech@smech.xyz> - 1-0.9
 - SMECH_BUILD_ID exists only on the snappy flavor (like BUILD_ID); the moving branches do not get it. SMECH_CHANNEL
   stays in every flavor.

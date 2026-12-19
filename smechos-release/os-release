@@ -14,7 +14,7 @@ DOCUMENTATION_URL="https://github.com/Smech-Labs/smechos-docs"
 BUG_REPORT_URL="https://github.com/Smech-Labs/smechlabs-issues/issues"
 # vendor fields (not part of the specification, prefixed as it asks)
 # the Fedora branch this is rebuilt from
-SMECHOS_BASE_FEDORA=rawhide
+SMECH_BASE_FEDORA=rawhide
 # the channel of this build (rolling, rolling-testing or snappy); on a snappy snapshot also its build date and time in UTC
 SMECH_CHANNEL=@SMECH_CHANNEL@
 @SMECH_BUILD_ID_LINE@
