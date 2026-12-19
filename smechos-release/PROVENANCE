@@ -8,8 +8,7 @@ changes:
   - integration: ships macros.dist with %dist .smech1 and the %fedora / %fc46 compatibility macros
   - integration: ships /etc/yum.repos.d/smechos.repo (rolling, rolling-testing) and RPM-GPG-KEY-smechos (development key 0841CCB9114B898CBF08439570F0083BBDA9DA79; public key only)
   - integration: obsoletes fedora-repos, fedora-repos-{archive,modular,ostree,rawhide} and fedora-gpg-keys; no SmechOS system pulls from Fedora's repositories (Smech, 2026-12-19)
-  - integration: os-release follows os-release(5): ID_LIKE list, ANSI_COLOR, HOME_URL, DOCUMENTATION_URL, BUG_REPORT_URL, CPE_NAME, vendor field SMECHOS_BASE_FEDORA; BUILD_ID=rolling, a snapshot build passes --define "build_id <date>"; checked in %check
+  - integration: os-release follows os-release(5): ID_LIKE list, ANSI_COLOR, HOME_URL, DOCUMENTATION_URL, BUG_REPORT_URL, CPE_NAME, vendor field SMECHOS_BASE_FEDORA; three flavors selected with --define "flavor rolling|testing|snappy" (PRETTY_NAME SmechOS Rolling / SmechOS Testing Branch / SmechOS Snappy <date>; BUILD_ID only on snappy, with --define "build_date YYYYMMDD"); no SUPPORT_URL (Smech: not commercial); checked in %check
 open:
   - whether /etc/fedora-release and /etc/redhat-release compatibility files are needed
-  - a SUPPORT_URL for os-release (HOME_URL, DOCUMENTATION_URL and BUG_REPORT_URL are set; support channel not decided)
   - build check: the first build runs in a Fedora buildroot (so %dist is .fc46 until it is rebuilt by SmechOS)

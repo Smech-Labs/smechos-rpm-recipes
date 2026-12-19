@@ -1,11 +1,11 @@
 # SmechOS os-release, written to follow os-release(5):
 # https://www.freedesktop.org/software/systemd/man/latest/os-release.html
 NAME="SmechOS"
-PRETTY_NAME="SmechOS"
+PRETTY_NAME="@PRETTY_NAME@"
 ID=smechos
 ID_LIKE=fedora
 VERSION_ID=rolling
-BUILD_ID=@BUILD_ID@
+@BUILD_ID_LINE@
 ANSI_COLOR="0;34"
 CPE_NAME="cpe:/o:smechlabs:smechos"
 HOME_URL="https://smechlabs.org/"

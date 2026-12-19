@@ -1,13 +1,30 @@
 # SmechOS release files: identity (os-release), release strings and the distribution macros.
 # Replaces fedora-release, fedora-release-common and fedora-release-identity-*.
 %global fedora_compat 46
-# BUILD_ID is "rolling" on the moving branches; the build of a snappy snapshot passes the snapshot date (YYYYMMDD):
-#   rpmbuild --define "build_id 20261219" ...
-%{!?build_id:%global build_id rolling}
+# The release package comes in three flavors (Smech, 2026-12-19), selected with --define "flavor <name>":
+#   rolling   (default)  PRETTY_NAME "SmechOS Rolling", no BUILD_ID: the moving branch
+#   testing              PRETTY_NAME "SmechOS Testing Branch", no BUILD_ID: the rolling-testing branch
+#   snappy               PRETTY_NAME "SmechOS Snappy <date>" and BUILD_ID=<date>: one snapshot; needs --define "build_date YYYYMMDD"
+# The flavor is part of the release, so each repository carries its own build and a snapshot sorts above earlier ones.
+%{!?flavor:%global flavor rolling}
+%if "%{flavor}" == "snappy"
+%{!?build_date:%{error:the snappy flavor needs --define "build_date YYYYMMDD"}}
+%global pretty_name SmechOS Snappy %{build_date}
+%global build_id_line BUILD_ID=%{build_date}
+%global flavor_tag snappy.%{build_date}
+%else
+%if "%{flavor}" == "testing"
+%global pretty_name SmechOS Testing Branch
+%else
+%global pretty_name SmechOS Rolling
+%endif
+%global build_id_line %{nil}
+%global flavor_tag %{flavor}
+%endif
 
 Name:           smechos-release
 Version:        1
-Release:        0.5%{?dist}
+Release:        0.6.%{flavor_tag}%{?dist}
 Summary:        SmechOS release files
 License:        MIT
 URL:            https://github.com/Smech-Labs/smechos-rpm-recipes
@@ -115,7 +132,7 @@ There is no artwork and no variant: SmechOS is vanilla.
 
 %install
 install -d %{buildroot}%{_prefix}/lib %{buildroot}%{_sysconfdir} %{buildroot}%{_rpmconfigdir}/macros.d
-sed 's/@BUILD_ID@/%{build_id}/' %{SOURCE3} > %{buildroot}%{_prefix}/lib/os-release
+sed -e 's|@PRETTY_NAME@|%{pretty_name}|' -e 's|^@BUILD_ID_LINE@$|%{build_id_line}|' -e '/^$/d' %{SOURCE3} > %{buildroot}%{_prefix}/lib/os-release
 ln -s ../usr/lib/os-release %{buildroot}%{_sysconfdir}/os-release
 echo "SmechOS rolling" > %{buildroot}%{_prefix}/lib/system-release
 echo "cpe:/o:smechlabs:smechos" > %{buildroot}%{_prefix}/lib/system-release-cpe
@@ -144,7 +161,11 @@ f=%{buildroot}%{_prefix}/lib/os-release
   test -n "$NAME" && test -n "$PRETTY_NAME"
   printf '%s\n' "$ID" "$VERSION_ID" | grep -E -x '[a-z0-9._-]+'
   for i in $ID_LIKE; do printf '%s\n' "$i" | grep -E -x '[a-z0-9._-]+'; done
-  printf '%s\n' "$BUILD_ID" | grep -E -x '[A-Za-z0-9._-]+'
+  # BUILD_ID exists only on a snappy snapshot, and then it is the date in PRETTY_NAME
+  case '%{flavor}' in
+    snappy) printf '%s\n' "$BUILD_ID" | grep -E -x '[0-9]{8}'; test "$PRETTY_NAME" = "SmechOS Snappy $BUILD_ID" ;;
+    *) test -z "${BUILD_ID:-}"; test "$PRETTY_NAME" = '%{pretty_name}' ;;
+  esac
   printf '%s\n' "$CPE_NAME" | grep -E -x 'cpe:/o:[^: ]+:[^: ]+'
   for u in "$HOME_URL" "$DOCUMENTATION_URL" "$BUG_REPORT_URL"; do printf '%s\n' "$u" | grep -E -x 'https://[^ ]+'; done
   test "$ID" = smechos
@@ -165,6 +186,10 @@ f=%{buildroot}%{_prefix}/lib/os-release
 %{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-smechos
 
 %changelog
+* Sat Dec 19 2026 Smech <smech@smech.xyz> - 1-0.6
+- Build per flavor: rolling (PRETTY_NAME "SmechOS Rolling"), testing ("SmechOS Testing Branch") and snappy
+  ("SmechOS Snappy <date>" with BUILD_ID=<date>). No BUILD_ID on the moving branches.
+
 * Sat Dec 19 2026 Smech <smech@smech.xyz> - 1-0.5
 - Write os-release as os-release(5) asks: URLs (home, documentation, bugs), ANSI_COLOR, ID_LIKE as a list, and
   BUILD_ID=rolling (a snapshot build passes the date). Check the file in %%check.
