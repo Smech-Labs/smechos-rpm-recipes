@@ -30,3 +30,5 @@ These are known and not done yet.
    (`sddm-breeze`, `sddm-wayland-plasma`, and in `kde-settings` the `sddm` and `plasmalogin` ones) are removed.
    Fedora's two patches to `plasma-login-manager` (environment file handling and an rpm-ostree workaround) were
    dropped; check at the first login test that the session environment still comes up.
+
+8. **fastfetch.** The original SmechOS fastfetch files ship as `smechos-fastfetch` (config + logo in `/etc/xdg/fastfetch`); Fedora's `fastfetch` stays unmodified. `fastfetch` itself is not imported yet (add it to the import list). The config's Packages line still calls `spk`; check it against spk 2.7.0 (RPM mode).

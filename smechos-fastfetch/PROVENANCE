@@ -1,0 +1,5 @@
+upstream-repo:   none (SmechOS original)
+source:          /etc/xdg/fastfetch/ of the SmechOS RC4.5 image (config.jsonc, smechos-logo.txt)
+dist:            .smech1
+delta:           branding
+notes:           The original SmechOS files, kept as they are (Smech, 2026-12-18). Fedora's fastfetch package itself stays unmodified; the "Packages" line calls spk.

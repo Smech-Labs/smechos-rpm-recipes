@@ -5,19 +5,94 @@
 
 Name:           smechos-release
 Version:        1
-Release:        0.1%{?dist}
+Release:        0.2%{?dist}
 Summary:        SmechOS release files
 License:        MIT
-URL:            https://github.com/Smech-Labs/smechos-docs
+URL:            https://github.com/Smech-Labs/smechos-rpm-recipes
 BuildArch:      noarch
 
 Provides:       system-release = %{version}-%{release}
 Provides:       system-release(releasever) = rolling
+# Fedora packages can require the numbered base independently of DNF's releasever.
+Provides:       system-release(%{fedora_compat})
 Provides:       system-release-cpe = %{version}-%{release}
 # Compatibility: software and packages written for Fedora ask for these by name.
 Provides:       fedora-release = %{fedora_compat}
 Provides:       fedora-release-common = %{fedora_compat}
 Provides:       fedora-release-identity-basic = %{fedora_compat}
+
+# Replace Fedora release and identity packages up to our supported Fedora base.
+%global fedora_release_ceiling %{lua:print(tonumber(rpm.expand("%{fedora_compat}")) + 1)}
+Obsoletes:      fedora-release < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-budgie < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-budgie-atomic < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-cinnamon < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-cloud < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-common < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-compneuro < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-container < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-coreos < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-cosmic < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-cosmic-atomic < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-designsuite < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-flatpak < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-i3 < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-basic < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-budgie < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-budgie-atomic < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-cinnamon < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-cloud < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-compneuro < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-container < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-coreos < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-cosmic < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-cosmic-atomic < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-designsuite < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-flatpak < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-i3 < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-iot < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-kde-desktop < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-kde-mobile < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-kinoite < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-kinoite-mobile < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-lxde < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-lxqt < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-matecompiz < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-miraclewm < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-miraclewm-atomic < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-mobility < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-server < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-silverblue < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-snappy < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-soas < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-sway < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-sway-atomic < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-toolbx < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-workstation < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-wsl < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-identity-xfce < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-iot < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-kde-desktop < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-kde-mobile < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-kinoite < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-kinoite-mobile < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-lxde < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-lxqt < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-matecompiz < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-miraclewm < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-miraclewm-atomic < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-mobility < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-ostree-desktop < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-server < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-silverblue < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-snappy < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-soas < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-sway < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-sway-atomic < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-toolbx < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-workstation < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-wsl < %{fedora_release_ceiling}
+Obsoletes:      fedora-release-xfce < %{fedora_release_ceiling}
 
 %description
 Identity files for SmechOS: /etc/os-release, the release strings, /etc/issue and the distribution macros
@@ -35,7 +110,6 @@ VERSION_ID=rolling
 BUILD_ID=%{build_id}
 CPE_NAME="cpe:/o:smechlabs:smechos"
 SMECHOS_BASE_FEDORA=rawhide
-DOCUMENTATION_URL="https://github.com/Smech-Labs/smechos-docs"
 OSREL
 ln -s ../usr/lib/os-release %{buildroot}%{_sysconfdir}/os-release
 echo "SmechOS rolling" > %{buildroot}%{_prefix}/lib/system-release
@@ -66,5 +140,9 @@ MACROS
 %{_rpmconfigdir}/macros.d/macros.dist
 
 %changelog
+* Fri Dec 18 2026 Smech <smech@smech.xyz> - 1-0.2
+- Obsolete Fedora release and identity packages through Fedora 46.
+- Point the RPM URL at the recipe repository and omit the documentation URL.
+
 * Fri Dec 18 2026 Smech <smech@smech.xyz> - 1-0.1
 - First draft: os-release, release strings, issue and the distribution macros
