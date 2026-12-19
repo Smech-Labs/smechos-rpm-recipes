@@ -6,6 +6,7 @@ changes:
   - branding: new package replacing fedora-release, fedora-release-common and fedora-release-identity-*; no artwork, no variant
   - integration: provides system-release, system-release(releasever), and the fedora-release compatibility capabilities
   - integration: ships macros.dist with %dist .smech1 and the %fedora / %fc46 compatibility macros
+  - integration: ships /etc/yum.repos.d/smechos.repo (rolling, rolling-testing) and RPM-GPG-KEY-smechos (development key 0841CCB9114B898CBF08439570F0083BBDA9DA79; public key only)
 open:
   - whether /etc/fedora-release and /etc/redhat-release compatibility files are needed
   - a real home URL and support URLs for os-release

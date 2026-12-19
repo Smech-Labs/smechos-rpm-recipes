@@ -5,11 +5,13 @@
 
 Name:           smechos-release
 Version:        1
-Release:        0.2%{?dist}
+Release:        0.3%{?dist}
 Summary:        SmechOS release files
 License:        MIT
 URL:            https://github.com/Smech-Labs/smechos-rpm-recipes
 BuildArch:      noarch
+Source1:        smechos.repo
+Source2:        RPM-GPG-KEY-smechos
 
 Provides:       system-release = %{version}-%{release}
 Provides:       system-release(releasever) = rolling
@@ -95,7 +97,8 @@ Obsoletes:      fedora-release-wsl < %{fedora_release_ceiling}
 Obsoletes:      fedora-release-xfce < %{fedora_release_ceiling}
 
 %description
-Identity files for SmechOS: /etc/os-release, the release strings, /etc/issue and the distribution macros
+Identity files for SmechOS: /etc/os-release, the release strings, /etc/issue, the distribution macros and the
+repository definitions (/etc/yum.repos.d/smechos.repo) with their signing key
 (%%dist is .smech1; %%fedora stays at the Rawhide number so that conditionals in recipes keep working).
 There is no artwork and no variant: SmechOS is vanilla.
 
@@ -126,6 +129,8 @@ cat > %{buildroot}%{_rpmconfigdir}/macros.d/macros.dist <<'MACROS'
 %%fedora %{fedora_compat}
 %%fc%{fedora_compat} 1
 MACROS
+install -Dpm0644 %{SOURCE1} %{buildroot}%{_sysconfdir}/yum.repos.d/smechos.repo
+install -Dpm0644 %{SOURCE2} %{buildroot}%{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-smechos
 
 %files
 %{_prefix}/lib/os-release
@@ -138,8 +143,14 @@ MACROS
 %config(noreplace) %{_sysconfdir}/issue
 %config(noreplace) %{_sysconfdir}/issue.net
 %{_rpmconfigdir}/macros.d/macros.dist
+%config(noreplace) %{_sysconfdir}/yum.repos.d/smechos.repo
+%{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-smechos
 
 %changelog
+* Sat Dec 19 2026 Smech <smech@smech.xyz> - 1-0.3
+- Ship /etc/yum.repos.d/smechos.repo (rolling enabled, rolling-testing disabled) and the repository signing key
+  (the development key for now; the production key replaces it).
+
 * Fri Dec 18 2026 Smech <smech@smech.xyz> - 1-0.2
 - Obsolete Fedora release and identity packages through Fedora 46.
 - Point the RPM URL at the recipe repository and omit the documentation URL.
