@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/zlib-ng
+branch: rawhide
+commit: 4024f7cebb32c4ffecf608f500e12fb885e645f1
+committed: 2026-07-17T09:42:13+00:00
+subject: Rebuilt for https://fedoraproject.org/wiki/Fedora_45_Mass_Rebuild

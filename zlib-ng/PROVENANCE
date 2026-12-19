@@ -1,0 +1,6 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: 4024f7cebb32c4ffecf608f500e12fb885e645f1
+fedora-nvr:      zlib-ng-2.3.3-1
+dist:            .smech1
+delta:           build-fix
+notes:           %check ran test/abicheck.sh, which fails in Rawhide: abidiff (libabigail) refuses the reference .abi file because of a format version mismatch (file format 2, tool format 3), a toolchain skew inside Fedora, not a change in zlib-ng. supported_abi_test is set to none, so only the ABI comparison is skipped; the rest of %check (ctest) still runs. To report to Fedora and to refresh the reference .abi files upstream; remove this delta when it is fixed.
