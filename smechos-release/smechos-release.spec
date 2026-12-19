@@ -7,15 +7,16 @@
 #   snappy               PRETTY_NAME "SmechOS Snappy <date>", BUILD_ID=<date> and VERSION_ID=<date>: one snapshot;
 #                        needs --define "build_date YYYYMMDD"
 # The flavor is part of the release, so each repository carries its own build and a snapshot sorts above earlier ones.
-# Every flavor also carries two SmechOS fields: SMECH_CHANNEL (rolling, rolling-testing or snappy) and SMECH_BUILD_ID, the
-# build date and time in UTC (YYYYMMDDTHHMMSSZ). The build takes the time from the clock; the pipeline can pin it with
-# --define "smech_build_id 20261219T143005Z" (a snapshot passes the time of the snapshot).
-%{!?smech_build_id:%global smech_build_id %(date -u +%%Y%%m%%dT%%H%%M%%SZ)}
+# Two SmechOS fields: SMECH_CHANNEL (rolling, rolling-testing or snappy) is in every flavor; SMECH_BUILD_ID, the build date
+# and time in UTC (YYYYMMDDTHHMMSSZ), is ONLY on snappy (Smech, 2026-12-19). A snapshot build takes the time from the clock or the
+# pipeline pins it with --define "smech_build_id 20261219T143005Z" (its date must be the snapshot date).
 %{!?flavor:%global flavor rolling}
 %if "%{flavor}" == "snappy"
 %{!?build_date:%{error:the snappy flavor needs --define "build_date YYYYMMDD"}}
+%{!?smech_build_id:%global smech_build_id %(date -u +%%Y%%m%%dT%%H%%M%%SZ)}
 %global pretty_name SmechOS Snappy %{build_date}
 %global smech_channel snappy
+%global smech_build_id_line SMECH_BUILD_ID=%{smech_build_id}
 %global build_id_line BUILD_ID=%{build_date}
 %global version_id %{build_date}
 %global flavor_tag snappy.%{build_date}
@@ -28,13 +29,14 @@
 %global smech_channel rolling
 %endif
 %global build_id_line %{nil}
+%global smech_build_id_line %{nil}
 %global version_id rolling
 %global flavor_tag %{flavor}
 %endif
 
 Name:           smechos-release
 Version:        1
-Release:        0.8.%{flavor_tag}%{?dist}
+Release:        0.9.%{flavor_tag}%{?dist}
 Summary:        SmechOS release files
 License:        MIT
 URL:            https://github.com/Smech-Labs/smechos-rpm-recipes
@@ -142,7 +144,7 @@ There is no artwork and no variant: SmechOS is vanilla.
 
 %install
 install -d %{buildroot}%{_prefix}/lib %{buildroot}%{_sysconfdir} %{buildroot}%{_rpmconfigdir}/macros.d
-sed -e 's|@PRETTY_NAME@|%{pretty_name}|' -e 's|@VERSION_ID@|%{version_id}|' -e 's|@SMECH_CHANNEL@|%{smech_channel}|' -e 's|@SMECH_BUILD_ID@|%{smech_build_id}|' -e 's|^@BUILD_ID_LINE@$|%{build_id_line}|' -e '/^$/d' %{SOURCE3} > %{buildroot}%{_prefix}/lib/os-release
+sed -e 's|@PRETTY_NAME@|%{pretty_name}|' -e 's|@VERSION_ID@|%{version_id}|' -e 's|@SMECH_CHANNEL@|%{smech_channel}|' -e 's|^@SMECH_BUILD_ID_LINE@$|%{smech_build_id_line}|' -e 's|^@BUILD_ID_LINE@$|%{build_id_line}|' -e '/^$/d' %{SOURCE3} > %{buildroot}%{_prefix}/lib/os-release
 ln -s ../usr/lib/os-release %{buildroot}%{_sysconfdir}/os-release
 echo "SmechOS rolling" > %{buildroot}%{_prefix}/lib/system-release
 echo "cpe:/o:smechlabs:smechos" > %{buildroot}%{_prefix}/lib/system-release-cpe
@@ -179,10 +181,12 @@ f=%{buildroot}%{_prefix}/lib/os-release
   printf '%s\n' "$CPE_NAME" | grep -E -x 'cpe:/o:[^: ]+:[^: ]+'
   for u in "$HOME_URL" "$DOCUMENTATION_URL" "$BUG_REPORT_URL"; do printf '%s\n' "$u" | grep -E -x 'https://[^ ]+'; done
   test "$ID" = smechos && test "$NAME" = smechos
-  # SMECH_CHANNEL and SMECH_BUILD_ID (date and time in UTC) exist in every flavor; a snapshot's build time is on its date
+  # SMECH_CHANNEL is in every flavor; SMECH_BUILD_ID (date and time in UTC) only on snappy, and on the snapshot's date
   test "$SMECH_CHANNEL" = '%{smech_channel}'
-  printf '%s\n' "$SMECH_BUILD_ID" | grep -E -x '[0-9]{8}T[0-9]{6}Z'
-  test '%{flavor}' != snappy || case "$SMECH_BUILD_ID" in "$BUILD_ID"T*) : ;; *) false ;; esac
+  case '%{flavor}' in
+    snappy) printf '%s\n' "$SMECH_BUILD_ID" | grep -E -x '[0-9]{8}T[0-9]{6}Z'; case "$SMECH_BUILD_ID" in "$BUILD_ID"T*) : ;; *) false ;; esac ;;
+    *) test -z "${SMECH_BUILD_ID:-}"; ! grep -q '^SMECH_BUILD_ID' "$f" ;;
+  esac
 )
 
 %files
@@ -200,6 +204,10 @@ f=%{buildroot}%{_prefix}/lib/os-release
 %{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-smechos
 
 %changelog
+* Sat Dec 19 2026 Smech <smech@smech.xyz> - 1-0.9
+- SMECH_BUILD_ID exists only on the snappy flavor (like BUILD_ID); the moving branches do not get it. SMECH_CHANNEL
+  stays in every flavor.
+
 * Sat Dec 19 2026 Smech <smech@smech.xyz> - 1-0.8
 - Add SMECH_CHANNEL (rolling, rolling-testing or snappy) and SMECH_BUILD_ID (build date and time in UTC,
   YYYYMMDDTHHMMSSZ) to os-release in every flavor.
