@@ -7,7 +7,6 @@ URL:            https://github.com/Smech-Labs/smechos-rpm-recipes
 BuildArch:      noarch
 Source0:        config.jsonc
 Source1:        smechos-logo.txt
-Requires:       fastfetch
 
 %description
 The original SmechOS fastfetch setup: the system-wide configuration and the SmechOS

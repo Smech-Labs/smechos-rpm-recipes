@@ -1,0 +1,10 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: b2a2cfcfbd8f1b4155ab015ec68ed6eb7a00cafd
+branch: rawhide
+commit: b2a2cfcfbd8f1b4155ab015ec68ed6eb7a00cafd
+committed: 2026-11-15T08:30:07-06:00
+subject: update to 2.71.0
+fedora-nvr:      fastfetch-2.71.0-1
+dist:            .smech1
+delta:           integration
+notes:           Adds Requires: smechos-fastfetch so that SmechOS's own configuration and logo come with fastfetch (Smech, 2026-12-18).

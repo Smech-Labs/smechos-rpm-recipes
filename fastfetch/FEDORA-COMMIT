@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/fastfetch
+branch: rawhide
+commit: b2a2cfcfbd8f1b4155ab015ec68ed6eb7a00cafd
+committed: 2026-11-15T08:30:07-06:00
+subject: update to 2.71.0
