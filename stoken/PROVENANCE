@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: 3f6a63327cfa21fc29002a1d11c318b9d612ba52
+fedora-source:   https://src.fedoraproject.org/rpms/stoken (rawhide, commit 6bb9c4d32b02dc4a0fba0b4816403206a69e44ba)
+dist:            .smech1
+delta:           build-fix
+changes:
+  - build-fix: build against nettle 4 (stoken-0.93-nettle4.patch): include sha1.h and sha2.h instead of sha.h, drop the length argument of sha1_digest and sha256_digest

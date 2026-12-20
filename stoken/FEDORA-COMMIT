@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/stoken
+branch: rawhide
+commit: 6bb9c4d32b02dc4a0fba0b4816403206a69e44ba
+committed: 2026-07-17T07:04:17+00:00
+subject: Rebuilt for https://fedoraproject.org/wiki/Fedora_45_Mass_Rebuild
