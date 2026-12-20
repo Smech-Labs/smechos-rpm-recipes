@@ -66,7 +66,7 @@ endorsed by RSA Security.
 This package contains the graphical interface program for %{name}.
 
 %prep
-%autosetup
+%autosetup -p1
 
 %build
 autoreconf -v -f --install
