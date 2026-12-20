@@ -20,13 +20,16 @@
 %global build_id_line BUILD_ID=%{build_date}
 %global version_id %{build_date}
 %global flavor_tag snappy.%{build_date}
+%global flavor_rank 1
 %else
 %if "%{flavor}" == "testing"
 %global pretty_name SmechOS Testing Branch
 %global smech_channel rolling-testing
+%global flavor_rank 3
 %else
 %global pretty_name SmechOS Rolling
 %global smech_channel rolling
+%global flavor_rank 2
 %endif
 %global build_id_line %{nil}
 %global smech_build_id_line %{nil}
@@ -36,7 +39,7 @@
 
 Name:           smechos-release
 Version:        1
-Release:        0.10.%{flavor_tag}%{?dist}
+Release:        0.11.%{flavor_rank}.%{flavor_tag}%{?dist}
 Summary:        SmechOS release files
 License:        MIT
 URL:            https://github.com/Smech-Labs/smechos-rpm-recipes
@@ -204,6 +207,11 @@ f=%{buildroot}%{_prefix}/lib/os-release
 %{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-smechos
 
 %changelog
+* Sun Dec 20 2026 Smech <smech@smech.xyz> - 1-0.11
+- Put a numeric flavor rank in the Release (1 snappy, 2 rolling, 3 testing) so the order does not depend on the flavor name:
+  alphabetical order put a testing build above a rolling one and a snapshot above both. A snapshot is frozen and
+  sorts lowest; the testing branch is ahead of rolling and sorts highest.
+
 * Sat Dec 19 2026 Smech <smech@smech.xyz> - 1-0.10
 - Rename the vendor field SMECHOS_BASE_FEDORA to SMECH_BASE_FEDORA, so all SmechOS fields share the SMECH_ prefix.
 
