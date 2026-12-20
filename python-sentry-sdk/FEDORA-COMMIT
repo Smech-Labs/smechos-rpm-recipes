@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/python-sentry-sdk
+branch: rawhide
+commit: 70c83a3af3d95757d28b7a631a2531e4619329c6
+committed: 2026-07-16T21:45:13+00:00
+subject: Rebuilt for https://fedoraproject.org/wiki/Fedora_45_Mass_Rebuild

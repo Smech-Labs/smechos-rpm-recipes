@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: 7b92e671e4f56773ea60ce269e4f8b296bec57f2
+fedora-source:   https://src.fedoraproject.org/rpms/gocryptfs (rawhide, commit 2c63da856e4fb322c401e612ae9f5918bc322aef)
+dist:            .smech1
+delta:           build-fix
+changes:
+  - build-fix: skip test TestMvWarnings, it fails in the Copr mock environment (added to the existing skip loop in %check)

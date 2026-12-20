@@ -1,0 +1,3 @@
+# gocryptfs
+
+The gocryptfs package

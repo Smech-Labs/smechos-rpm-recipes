@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: 3a2b9939366eaf72505efb0931d62aaa0e6aeea3
+fedora-source:   https://src.fedoraproject.org/rpms/python-sentry-sdk (rawhide, commit 70c83a3af3d95757d28b7a631a2531e4619329c6)
+dist:            .smech1
+delta:           build-fix
+changes:
+  - build-fix: build with tests off (bcond tests 0), the py3.15 tox environments fail with ZeroDivisionError on Rawhide

@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/gocryptfs
+branch: rawhide
+commit: 2c63da856e4fb322c401e612ae9f5918bc322aef
+committed: 2026-07-16T01:38:05+00:00
+subject: Rebuilt for https://fedoraproject.org/wiki/Fedora_45_Mass_Rebuild
