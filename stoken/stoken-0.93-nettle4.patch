@@ -1,5 +1,5 @@
 Class:      build-fix
-Reason:     nettle 4.0 removed the <nettle/sha.h> umbrella header and the length argument of the *_digest functions (sha1_digest, sha256_digest). Include sha1.h and sha2.h and drop the length.
+Reason:     nettle 4.0 removed the <nettle/sha.h> umbrella header and the length argument of the *_digest functions (sha1_digest, sha256_digest), and base64_decode_update now reads *dst_length as the size of the output buffer (it was output-only), so it must be initialized or decoding fails nondeterministically. Include sha1.h and sha2.h, drop the digest length, initialize dst_length.
 Upstream:   not reported yet (stoken-dev/stoken)
 Origin:     SmechOS
 
@@ -33,3 +33,18 @@ Origin:     SmechOS
  }
  
  int stc_b64_encode(const uint8_t *in,  unsigned long len,
+@@ -135,11 +136,13 @@
+ 		   uint8_t *out, unsigned long *outlen)
+ {
+ 	struct base64_decode_ctx ctx;
+-	char tmp[BASE64_DECODE_LENGTH(len)];
++	uint8_t tmp[BASE64_DECODE_LENGTH(len)];
+ 	int ret;
+ 	size_t dst_length;
+ 
+ 	base64_decode_init(&ctx);
++	/* nettle 4: *dst_length is the size of dst on input */
++	dst_length = sizeof(tmp);
+ 	ret = base64_decode_update(&ctx, &dst_length, tmp, len, in);
+ 	if (ret == 0) {
+ 		return ERR_GENERAL;
