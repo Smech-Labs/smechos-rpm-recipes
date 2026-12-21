@@ -693,10 +693,6 @@ cp %{SOURCE1} %{buildroot}%{_sysconfdir}/%{name}/
 
 cp %{SOURCE2} %{buildroot}%{nmlibdir}/conf.d/
 
-%if %{with connectivity_fedora}
-cp %{SOURCE4} %{buildroot}%{nmlibdir}/conf.d/
-%endif
-
 %if %{with connectivity_redhat}
 cp %{SOURCE5} %{buildroot}%{nmlibdir}/conf.d/
 mkdir -p %{buildroot}%{_sysctldir}

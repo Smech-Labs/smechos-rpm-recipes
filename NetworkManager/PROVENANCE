@@ -6,3 +6,4 @@ delta:           branding
 changes:
   - branding: removed 2 line(s) matching 20-connectivity-fedora\.conf: connectivity check against Fedora's servers
   - branding: removed subpackage config-connectivity-fedora (3 sections): checks connectivity against Fedora's servers
+  - branding: removed the %install copy of Source4 (20-connectivity-fedora.conf) and its %if block; the source was dropped earlier, so %install failed with cp: cannot stat '%{SOURCE4}'
