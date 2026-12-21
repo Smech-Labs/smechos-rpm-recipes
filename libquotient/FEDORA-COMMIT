@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/libquotient
+branch: rawhide
+commit: 783990e342c271f0e60ba7d03fce5172c5920e2b
+committed: 2026-10-03T13:02:39-04:00
+subject: Add runtime dep on Qt6CorePrivate

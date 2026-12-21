@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/kimageannotator
+branch: rawhide
+commit: c5991024ab990c3bea6001bb51d1c94a93eabd4f
+committed: 2026-07-16T05:04:18+00:00
+subject: Rebuilt for https://fedoraproject.org/wiki/Fedora_45_Mass_Rebuild

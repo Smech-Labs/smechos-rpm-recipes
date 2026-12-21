@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/kdsoap
+branch: rawhide
+commit: 02b2d09471d3c04a9331e1caf42f3a296b67e579
+committed: 2026-07-16T04:39:08+00:00
+subject: Rebuilt for https://fedoraproject.org/wiki/Fedora_45_Mass_Rebuild

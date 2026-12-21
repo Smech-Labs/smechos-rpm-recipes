@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/qt6-qtwebchannel
+branch: rawhide
+commit: b389bef0f1123ec7df97a70ef4435e92411c2848
+committed: 2026-12-04T11:23:48+01:00
+subject: 6.12.1

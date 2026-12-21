@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/qt6-qtgraphs
+branch: rawhide
+commit: 080ded6518fd7a240b7bdde61c3c388119ba03e6
+committed: 2026-12-08T14:41:27-08:00
+subject: Tests are not properly cleaned in EPEL.  Clean manually

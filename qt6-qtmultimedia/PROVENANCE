@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: b464a814fcc506637e88a4d619916a11448f58d7
+fedora-source:   https://src.fedoraproject.org/rpms/qt6-qtmultimedia (rawhide, commit repository: https://src.fedoraproject.org/rpms/qt6-qtmultimedia)
+dist:            .smech1
+delta:           build-fix
+changes:
+  - build-fix: LTO turned off (%global _lto_cflags %{nil}): the gcc 17 snapshot (17.0.0-0.2.smech1) crashes with an internal compiler error in LTO/compilation; remove when gcc is fixed

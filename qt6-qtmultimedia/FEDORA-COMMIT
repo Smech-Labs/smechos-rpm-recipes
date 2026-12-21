@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/qt6-qtmultimedia
+branch: rawhide
+commit: e728607551ff6ba8d5358f52c7748595768eddb3
+committed: 2026-12-04T11:23:34+01:00
+subject: 6.12.1

@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/vlc
+branch: rawhide
+commit: 8b6b955b02d139ab0044a3ef50478448ac5314f7
+committed: 2026-12-17T10:30:05+01:00
+subject: Rebuilt for live555

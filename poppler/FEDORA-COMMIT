@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/poppler
+branch: rawhide
+commit: 4a0e9341dc40e04acc4f35e51230c9f91a030f67
+committed: 2026-12-03T04:54:58+00:00
+subject: Verify source signatures with openpgpverify

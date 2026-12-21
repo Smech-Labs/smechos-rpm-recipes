@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/accounts-qml-module
+branch: rawhide
+commit: 5cb221d924a927261f382ecdc64ba285a6f5bbcc
+committed: 2026-07-15T19:09:29+00:00
+subject: Rebuilt for https://fedoraproject.org/wiki/Fedora_45_Mass_Rebuild

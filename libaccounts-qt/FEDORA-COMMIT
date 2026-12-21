@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/libaccounts-qt
+branch: rawhide
+commit: d9574c962dd6d8fbd7538df2de77e3d62ae14798
+committed: 2026-07-16T05:40:26+00:00
+subject: Rebuilt for https://fedoraproject.org/wiki/Fedora_45_Mass_Rebuild

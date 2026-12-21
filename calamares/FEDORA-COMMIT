@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/calamares
+branch: rawhide
+commit: 8558558bee13bfa4bf11c55462112d749d11ed97
+committed: 2026-07-24T11:00:31+08:00
+subject: Add loongarch64 support.
