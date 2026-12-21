@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: b464a814fcc506637e88a4d619916a11448f58d7
+fedora-source:   https://src.fedoraproject.org/rpms/libtool (rawhide, commit repository: https://src.fedoraproject.org/rpms/libtool)
+dist:            .smech1
+delta:           build-fix
+changes:
+  - build-fix: fixed Release 3 (was %autorelease = 1) so 3.smech1 sorts above Fedora's 2.fc46; otherwise dnf picks Fedora's libtool, which requires gcc(major)=16 and conflicts with our gcc 17

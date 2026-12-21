@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/libtool
+branch: rawhide
+commit: 39234d56d9ba1f96b43a41c2d9defb8fa825e590
+committed: 2026-12-15T17:56:40+01:00
+subject: Rebuild against GCC 17.0.0 snapshot
