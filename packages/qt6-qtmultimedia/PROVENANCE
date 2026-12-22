@@ -5,4 +5,3 @@ dist:            .smech1
 delta:           build-fix
 changes:
   - build-fix: LTO turned off (%global _lto_cflags %{nil}): the gcc 17 snapshot (17.0.0-0.2.smech1) crashes with an internal compiler error in LTO/compilation; remove when gcc is fixed
-  - build-fix: annobin plugin turned off (%undefine _annotated_build): test for the gcc 17 internal compiler error while annobin is built for gcc 16; remove once annobin is rebuilt against gcc 17
