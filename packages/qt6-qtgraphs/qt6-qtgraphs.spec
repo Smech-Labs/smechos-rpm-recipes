@@ -1,3 +1,5 @@
+# SmechOS: annobin plugin off, testing the gcc 17 crash (see PROVENANCE)
+%undefine _annotated_build
 # SmechOS: LTO is off because the gcc 17 snapshot crashes in it (see PROVENANCE)
 %global _lto_cflags %{nil}
 %global        qt_module qtgraphs
