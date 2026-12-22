@@ -108,7 +108,7 @@ def run_rpmspec(path):
 
 
 def process(name, cfg, up, rc):
-    src, dst = os.path.join(up, name), os.path.join(rc, name)
+    src, dst = os.path.join(up, "packages", name), os.path.join(rc, "packages", name)
     if not os.path.isdir(src):
         return None, ["%s: not in the upstream checkout" % name]
     problems, changes = [], []
@@ -266,7 +266,7 @@ def main():
         if "--commit" in sys.argv and not problems:
             classes = sorted({c for c, t in changes if not t.startswith("kept patch")})
             msg = "%s: SmechOS-ify (%s)\n\n%s\n\nAssisted-by: Claude Sonnet 5.5\nSigned-off-by: Smech <smech@smech.xyz>\n" % (n, ", ".join(classes), "\n".join("- %s: %s" % (c, t) for c, t in changes))
-            subprocess.run(["git", "-C", rc, "add", "--", n], check=True)
+            subprocess.run(["git", "-C", rc, "add", "--", os.path.join("packages", n)], check=True)
             if subprocess.run(["git", "-C", rc, "diff", "--cached", "--quiet"]).returncode != 0:
                 subprocess.run(["git", "-C", rc, "commit", "-q", "-m", msg], check=True)
     sys.exit(1 if bad else 0)

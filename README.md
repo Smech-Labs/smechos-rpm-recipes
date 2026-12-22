@@ -28,7 +28,7 @@ unless it is named in `excluded.txt` (Fedora identity packages SmechOS does not 
 One directory per source package:
 
 ```
-<package>/
+packages/<package>/
   <package>.spec     the recipe
   *.patch            patches, each with a header saying why (see below)
   sources            checksums of the source archives (archives themselves are not stored here)

@@ -104,6 +104,8 @@ def main():
     out_json = sys.argv[sys.argv.index("--json") + 1] if "--json" in sys.argv else None
     out_md = sys.argv[sys.argv.index("--md") + 1] if "--md" in sys.argv else None
     results = []
+    if os.path.isdir(os.path.join(root, "packages")):
+        root = os.path.join(root, "packages")
     for name in sorted(os.listdir(root)):
         p = os.path.join(root, name)
         if os.path.isdir(p) and not name.startswith("."):
