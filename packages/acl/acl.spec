@@ -54,6 +54,8 @@ defined in POSIX 1003.1e draft standard 17.
 sed -i -E 's/\b(get|set|list|remove)xattrat\(/acl_\1xattrat(/g' include/xattrat.h libmisc/xattrat.c libmisc/*xattrat_compat.c
 
 %build
+# SmechOS: do not use glibc's *xattrat(), its signature differs from what acl expects
+export ac_cv_func_getxattrat=no ac_cv_func_setxattrat=no ac_cv_func_listxattrat=no ac_cv_func_removexattrat=no
 %configure
 
 # uncomment to turn on optimizations

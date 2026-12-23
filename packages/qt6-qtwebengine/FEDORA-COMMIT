@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/qt6-qtwebengine
+branch: rawhide
+commit: 9f591eaa98cbc6bf9efd924ad0d506d9adc232d4
+committed: 2026-12-15T11:58:23+01:00
+subject: 6.140.1
