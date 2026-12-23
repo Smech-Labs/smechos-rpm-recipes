@@ -5,3 +5,4 @@ dist:            .smech1
 delta:           build-fix
 changes:
   - build-fix: LTO turned off (%global _lto_cflags %{nil}): the gcc 17 snapshot (17.0.0-0.2.smech1) crashes with an internal compiler error in LTO/compilation; remove when gcc is fixed
+  - build-fix: -fno-inline-functions added to optflags: gcc 17.0.0 (20261214) crashes during IPA pass: inline (Red Hat bug 2605536); remove once gcc is fixed
