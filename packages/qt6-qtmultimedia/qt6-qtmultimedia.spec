@@ -2,7 +2,7 @@
 %global _lto_cflags %{nil}
 # SmechOS: avoids the gcc 17 snapshot crash in the IPA inline pass, RHBZ#2605536 (see PROVENANCE).
 # Must stay below the LTO line: optflags is expanded here.
-%global optflags %{optflags} -fno-inline-functions
+%global optflags %{optflags} -fno-inline-functions -fno-inline-small-functions
 %global qt_module qtmultimedia
 
 %global gst 0.10
