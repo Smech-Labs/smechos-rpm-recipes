@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/hdf5
+branch: rawhide
+commit: 940efd90fa099d999e7d385d1bfa5ee69deb92af
+committed: 2026-10-30T18:44:37-06:00
+subject: Actually run tests (rhbz#2563170)

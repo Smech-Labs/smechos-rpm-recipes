@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/podman
+branch: rawhide
+commit: 18023279551cbb40d5d135e1bcebad4b453950a3
+committed: 2026-11-25T14:44:43+01:00
+subject: Refine rpmlint filters for accepted Podman findings

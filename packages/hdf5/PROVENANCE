@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: 940efd90fa099d999e7d385d1bfa5ee69deb92af
+fedora-source:   https://src.fedoraproject.org/rpms/hdf5 (rawhide)
+dist:            .smech1
+delta:           build-fix
+changes:
+  - build-fix: do not build fortran/testpar/async.F90

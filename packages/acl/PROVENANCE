@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: 35daecf3e51c7b86c187d58148f20a1021a7092f
+fedora-source:   https://src.fedoraproject.org/rpms/acl (rawhide)
+dist:            .smech1
+delta:           build-fix
+changes:
+  - build-fix: rename acl's internal *xattrat wrappers, which clash with glibc's declarations

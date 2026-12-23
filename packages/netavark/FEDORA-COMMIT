@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/netavark
+branch: rawhide
+commit: 31f657e1208c52fef4fb982c3ebf4b49e227c884
+committed: 2026-08-06T13:47:23+00:00
+subject: Update to 2.1.0 upstream release

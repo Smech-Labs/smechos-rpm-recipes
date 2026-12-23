@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/opencv
+branch: rawhide
+commit: cac1ef31ce55396ccaffc9424ec0cae05b32d8a2
+committed: 2026-09-25T06:59:34+01:00
+subject: Rebuilt for abseil-cpp 20260817.0

@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: b8eaa1d17dc1c8d61ba112a4f4f2bdf38015a971
+fedora-source:   https://src.fedoraproject.org/rpms/catatonit (rawhide)
+dist:            .smech1
+delta:           build-fix
+changes:
+  - build-fix: undefine copr_username so the spec behaves as in Koji

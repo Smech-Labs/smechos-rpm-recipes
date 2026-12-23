@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/containers-common
+branch: rawhide
+commit: 02b23e90f26cfbdd11a45deae626329a9dd5aa7e
+committed: 2026-10-22T15:58:30+00:00
+subject: Update to 0.70.0 upstream release

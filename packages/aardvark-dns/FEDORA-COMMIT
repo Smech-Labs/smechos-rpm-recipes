@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/aardvark-dns
+branch: rawhide
+commit: 706e793ff9a4747b7518b733a24b33a58eeed43e
+committed: 2026-08-06T13:45:21+00:00
+subject: Update to 2.1.0 upstream release

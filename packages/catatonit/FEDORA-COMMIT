@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/catatonit
+branch: rawhide
+commit: b8eaa1d17dc1c8d61ba112a4f4f2bdf38015a971
+committed: 2026-07-15T20:37:15+00:00
+subject: Rebuilt for https://fedoraproject.org/wiki/Fedora_45_Mass_Rebuild

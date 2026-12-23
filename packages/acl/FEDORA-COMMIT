@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/acl
+branch: rawhide
+commit: 35daecf3e51c7b86c187d58148f20a1021a7092f
+committed: 2026-11-10T13:44:50+01:00
+subject: tests: add tier1 testing configuration

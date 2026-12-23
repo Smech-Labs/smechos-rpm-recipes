@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/crun
+branch: rawhide
+commit: ff95290f0751775571c134774cee95e8bc10ba9a
+committed: 2026-12-18T06:47:12+00:00
+subject: Update to 1.32 upstream release

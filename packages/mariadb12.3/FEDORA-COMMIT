@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/mariadb12.3
+branch: rawhide
+commit: 9b3285823533f0da8072d4ea28a897a463e9b8fd
+committed: 2026-12-20T22:46:21+01:00
+subject: [packaging] Fix rpmlint findings in the spec

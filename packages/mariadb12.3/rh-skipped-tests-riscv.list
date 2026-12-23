@@ -1,0 +1,2 @@
+# RISC-V specific skipped tests
+main.init_connect                            :

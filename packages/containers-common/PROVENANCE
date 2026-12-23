@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: 02b23e90f26cfbdd11a45deae626329a9dd5aa7e
+fedora-source:   https://src.fedoraproject.org/rpms/containers-common (rawhide)
+dist:            .smech1
+delta:           build-fix
+changes:
+  - build-fix: undefine copr_username so the spec behaves as in Koji

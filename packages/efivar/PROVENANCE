@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: 2799a0488de229c0864c5bf3a3deff2a295ddc63
+fedora-source:   https://src.fedoraproject.org/rpms/efivar (rawhide)
+dist:            .smech1
+delta:           build-fix
+changes:
+  - build-fix: skip make abicheck: newer GCC describes anonymous structs differently in DWARF

@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: 31f657e1208c52fef4fb982c3ebf4b49e227c884
+fedora-source:   https://src.fedoraproject.org/rpms/netavark (rawhide)
+dist:            .smech1
+delta:           build-fix
+changes:
+  - build-fix: undefine copr_username so the spec behaves as in Koji

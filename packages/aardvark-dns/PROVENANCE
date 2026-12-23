@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: 706e793ff9a4747b7518b733a24b33a58eeed43e
+fedora-source:   https://src.fedoraproject.org/rpms/aardvark-dns (rawhide)
+dist:            .smech1
+delta:           build-fix
+changes:
+  - build-fix: undefine copr_username so the spec behaves as in Koji

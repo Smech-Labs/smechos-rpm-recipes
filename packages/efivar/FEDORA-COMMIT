@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/efivar
+branch: rawhide
+commit: 2799a0488de229c0864c5bf3a3deff2a295ddc63
+committed: 2026-07-15T22:15:08+00:00
+subject: Rebuilt for https://fedoraproject.org/wiki/Fedora_45_Mass_Rebuild

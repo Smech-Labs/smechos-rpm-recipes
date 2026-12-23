@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: 9b3285823533f0da8072d4ea28a897a463e9b8fd
+fedora-source:   https://src.fedoraproject.org/rpms/mariadb12.3 (rawhide)
+dist:            .smech1
+delta:           build-fix
+changes:
+  - build-fix: do not run the test suite in %check: it fills the builder's disk

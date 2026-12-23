@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: cac1ef31ce55396ccaffc9424ec0cae05b32d8a2
+fedora-source:   https://src.fedoraproject.org/rpms/opencv (rawhide)
+dist:            .smech1
+delta:           build-fix
+changes:
+  - build-fix: disable LTO: internal compiler error in the LTO link

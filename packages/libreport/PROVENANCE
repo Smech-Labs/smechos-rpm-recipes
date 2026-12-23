@@ -5,3 +5,4 @@ dist:            .smech1
 delta:           branding
 changes:
   - branding: removed subpackage fedora (3 sections): default configuration for reporting bugs through Fedora infrastructure
+  - build-fix: also remove the not yet compressed report_fedora.conf.5 man page

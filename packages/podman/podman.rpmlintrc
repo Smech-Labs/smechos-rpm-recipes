@@ -1,0 +1,27 @@
+# Targeted rpmlint exceptions for Fedora Podman packages.
+# Only suppress reviewed, intentional packaging findings.
+
+# Bats system tests are invoked through the Bats interpreter.
+# Mode 0644 is intentional; executable permissions are not required.
+addFilter(r'^podman-tests\.[^:]+: E: non-executable-script /usr/share/podman/test/system/[0-9]{3}-[^/\s]+\.bats 644 /usr/bin/env bats(?:\s|$)')
+
+# 000-TEMPLATE is a template for creating new tests, not an executable test.
+addFilter(r'^podman-tests\.[^:]+: E: non-executable-script /usr/share/podman/test/system/000-TEMPLATE 644 /usr/bin/env bats(?:\s|$)')
+
+# podman-testing is an internal helper used for gating tests.
+# A dedicated manual page is not required.
+addFilter(r'^podman-tests\.[^:]+: W: no-manual-page-for-binary podman-testing(?:\s|$)')
+
+# podman-tests is intended for gating tests, not end users.
+# It intentionally does not ship standalone documentation.
+addFilter(r'^podman-tests\.[^:]+: W: no-documentation(?:\s|$)')
+
+# podman-machine is a dependency metapackage without its own executable.
+addFilter(r'^podman-machine\.[^:]+: E: no-binary(?:\s|$)')
+
+# podman-machine does not require standalone documentation.
+addFilter(r'^podman-machine\.[^:]+: W: no-documentation(?:\s|$)')
+
+# podmansh is implemented as a symlink to the podman executable,
+# provided by its explicitly required podman package.
+addFilter(r'^podmansh\.[^:]+: E: no-binary(?:\s|$)')

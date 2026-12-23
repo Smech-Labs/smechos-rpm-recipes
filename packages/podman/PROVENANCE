@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: 18023279551cbb40d5d135e1bcebad4b453950a3
+fedora-source:   https://src.fedoraproject.org/rpms/podman (rawhide)
+dist:            .smech1
+delta:           build-fix
+changes:
+  - build-fix: undefine copr_username so the spec behaves as in Koji

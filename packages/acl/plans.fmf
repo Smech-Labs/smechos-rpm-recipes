@@ -1,0 +1,6 @@
+plan:
+    import:
+        url: https://gitlab.com/redhat/centos-stream/tests/acl
+        name: /plans
+        scope: all-plans
+        importing: become-parent
