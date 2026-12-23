@@ -5,3 +5,4 @@ dist:            .smech1
 delta:           build-fix
 changes:
   - build-fix: disable LTO: internal compiler error in the LTO link
+  - build-fix: add the missing #include <sstream> to wechat_qrcode

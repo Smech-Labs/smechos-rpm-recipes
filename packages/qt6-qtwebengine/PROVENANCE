@@ -4,4 +4,4 @@ fedora-source:   https://src.fedoraproject.org/rpms/qt6-qtwebengine (rawhide)
 dist:            .smech1
 delta:           build-fix
 changes:
-  - build-fix: extra GCC flags: v8_context_snapshot_generator segfaults when built with GCC 17 (experimental)
+  - build-fix: diagnostic: print a gdb backtrace when v8_context_snapshot_generator segfaults

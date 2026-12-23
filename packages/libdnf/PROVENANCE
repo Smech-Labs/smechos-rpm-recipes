@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: 7af8059e2614196ea1707355cb7e3da2f56bb9b3
+fedora-source:   https://src.fedoraproject.org/rpms/libdnf (rawhide)
+dist:            .smech1
+delta:           build-fix
+changes:
+  - build-fix: add the missing #include <string> to hy-iutil-private.hpp

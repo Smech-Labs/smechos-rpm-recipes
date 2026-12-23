@@ -429,6 +429,11 @@ mv opencv_3rdparty-%{wechat_commit}/sr.prototxt .cache/wechat_qrcode/69db99927a7
 mkdir -p .cache/ade
 install -pm 0644 %{S:4} .cache/ade/
 
+# SmechOS: newer GCC no longer includes <sstream> indirectly
+f=$(find . -path '*modules/wechat_qrcode/src/precomp.hpp' | head -1)
+sed -i '0,/^#include/s//#include <sstream>\n#include/' "$f"
+grep -q '#include <sstream>' "$f"
+
 %generate_buildrequires
 cd modules/python/package
 %pyproject_buildrequires

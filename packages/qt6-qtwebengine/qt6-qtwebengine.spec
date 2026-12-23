@@ -159,6 +159,7 @@ Patch207: qtwebengine-chromium-ppc64-v8.patch
 # handled by qt6-srpm-macros, which defines %%qt6_qtwebengine_arches
 ExclusiveArch: %{qt6_qtwebengine_arches}
 
+BuildRequires: gdb
 BuildRequires: cmake
 BuildRequires: ninja-build >= 1.7.2
 BuildRequires: make
@@ -563,9 +564,6 @@ src/3rdparty/chromium/build/linux/unbundle/replace_gn_files.py --system-librarie
 
 
 %build
-# SmechOS: experiment against a segfault in v8_context_snapshot_generator with GCC 17
-%global optflags %{optflags} -fno-lifetime-dse -fno-delete-null-pointer-checks -fno-strict-aliasing
-export CFLAGS="%{optflags}" CXXFLAGS="%{optflags}"
 %if 0%{?rhel} && 0%{?rhel} < 10
 . /opt/rh/gcc-toolset-13/enable
 %endif
@@ -631,7 +629,12 @@ export NINJA_PATH=%{__ninja}
   -DQT_BUILD_EXAMPLES:BOOL=%{?examples:ON}%{!?examples:OFF} \
   -DQT_INSTALL_EXAMPLES_SOURCES=%{?examples:ON}%{!?examples:OFF}
 
-%cmake_build
+# SmechOS: the build stops because v8_context_snapshot_generator segfaults; print a backtrace when it does
+%cmake_build || {
+  g=$(find . -type f -name v8_context_snapshot_generator | head -1)
+  [ -n "$g" ] && ( cd "$(dirname "$g")" && gdb -batch -ex run -ex bt -ex 'info registers' -ex 'x/8i $pc' --args ./v8_context_snapshot_generator --snapshot_blob=snapshot_blob.bin --output_file=v8_context_snapshot.bin ) || :
+  false
+}
 
 
 %install

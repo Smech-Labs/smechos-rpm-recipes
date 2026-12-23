@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/libdnf
+branch: rawhide
+commit: 7af8059e2614196ea1707355cb7e3da2f56bb9b3
+committed: 2026-12-03T10:17:02Z
+subject: Update to 0.77.0 upstream release

@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: e4e337c57a86b5faa686872c6d7f22d58686e66c
+fedora-source:   https://src.fedoraproject.org/rpms/tar (rawhide)
+dist:            .smech1
+delta:           build-fix
+changes:
+  - build-fix: rename tar's *xattrat functions, which clash with glibc's declarations

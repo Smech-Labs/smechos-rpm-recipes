@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/tar
+branch: rawhide
+commit: e4e337c57a86b5faa686872c6d7f22d58686e66c
+committed: 2026-09-07T17:21:01+02:00
+subject: Bump Release, update %changelog
