@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/linux-firmware
+branch: rawhide
+commit: f4d1e883e2836d25a466fd570625d2ba5013805b
+committed: 2026-11-24T23:12:29+00:00
+subject: Update for new iwlwifi
