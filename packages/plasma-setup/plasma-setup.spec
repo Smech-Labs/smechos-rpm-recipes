@@ -103,12 +103,6 @@ rm -fv %{buildroot}%{_kf6_libdir}/libcomponentspluginplugin.a
 %systemd_postun %{name}.service
 
 
-%triggerun -- fedora-release-common < 44
-# When upgrading to Fedora 44, mark the system as configured if /etc/reconfigSys doesn't exist
-if [ ! -f "%{_sysconfdir}/reconfigSys" ]; then
-   touch %{_sysconfdir}/plasma-setup-done
-fi
-exit 0
 
 
 %files -f %{orgname}.lang

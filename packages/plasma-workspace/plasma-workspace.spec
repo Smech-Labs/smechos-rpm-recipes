@@ -13,9 +13,6 @@ Source0: https://download.kde.org/%{stable_kf6}/plasma/%{maj_ver_kf6}.%{min_ver_
 Source1: https://download.kde.org/%{stable_kf6}/plasma/%{maj_ver_kf6}.%{min_ver_kf6}.%{bug_ver_kf6}/%{name}-%{version}.tar.xz.sig
 
 Source11:       startkderc
-Source15:       fedora-lookandfeel.json
-Source16:       fedoradark-lookandfeel.json
-Source17:       fedoralight-lookandfeel.json
 
 Source100:      kde
 Source101:      kde-fingerprint
@@ -367,23 +364,6 @@ Documentation and user manuals for %{name}.
 %prep
 %autosetup -p1
 
-# Populate initial lookandfeel package
-cp -a lookandfeel/org.kde.breeze lookandfeel/org.fedoraproject.fedora
-cp -a lookandfeel/org.kde.breeze lookandfeel/org.fedoraproject.fedoradark
-cp -a lookandfeel/org.kde.breeze lookandfeel/org.fedoraproject.fedoralight
-# Overwrite settings to configure twilight mode
-cp -a lookandfeel/org.kde.breezetwilight/* lookandfeel/org.fedoraproject.fedora
-# Overwrite settings to configure dark mode
-cp -a lookandfeel/org.kde.breezedark/* lookandfeel/org.fedoraproject.fedoradark
-# Write the correct lookandfeel package names
-install -m 0644 %{SOURCE15} lookandfeel/org.fedoraproject.fedora/metadata.json
-install -m 0644 %{SOURCE16} lookandfeel/org.fedoraproject.fedoradark/metadata.json
-install -m 0644 %{SOURCE17} lookandfeel/org.fedoraproject.fedoralight/metadata.json
-cat >> lookandfeel/CMakeLists.txt <<EOL
-plasma_install_package(org.fedoraproject.fedora org.fedoraproject.fedora.desktop look-and-feel lookandfeel)
-plasma_install_package(org.fedoraproject.fedoradark org.fedoraproject.fedoradark.desktop look-and-feel lookandfeel)
-plasma_install_package(org.fedoraproject.fedoralight org.fedoraproject.fedoralight.desktop look-and-feel lookandfeel)
-EOL
 
 
 %build
@@ -412,8 +392,6 @@ sed -E 's| \(.*\)||g' -i %{buildroot}%{_datadir}/wayland-sessions/plasma.desktop
 
 ## customize plasma-lookandfeel-fedora defaults
 # from [Wallpaper] Image=Next to Image=Fedora
-sed -i -e 's|^Image=.*$|Image=Fedora|g' \
-  %{buildroot}%{_kf6_datadir}/plasma/look-and-feel/org.fedoraproject.fedora*.desktop/contents/defaults
 
 # PAM
 # https://invent.kde.org/plasma/kscreenlocker/-/merge_requests/163#less-simple-method-for-redhat-and-redhat-adjacent-fedora-opensuse-etc-systems

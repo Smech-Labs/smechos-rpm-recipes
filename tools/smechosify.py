@@ -129,6 +129,28 @@ def process(name, cfg, up, rc):
         if not still and os.path.exists(os.path.join(dst, fname)):
             os.remove(os.path.join(dst, fname))
         changes.append((cls, "dropped patch %s: %s" % (fname, reason)))
+    for item in cfg.get("replace", {}).get(name, []):
+        if item["old"] not in lines:
+            problems.append("%s: line %r is not in the spec any more" % (name, item["old"]))
+            continue
+        lines = [item["new"] if l == item["old"] else l for l in lines]
+        changes.append((item["class"], "changed %s to %s: %s" % (item["old"], item["new"], item["reason"])))
+    for item in cfg.get("drop_blocks", {}).get(name, []):
+        start = next((i for i, l in enumerate(lines) if re.search(item["start"], l)), None)
+        end = None if start is None else next((j for j in range(start, len(lines)) if re.search(item["end"], lines[j])), None)
+        if end is None:
+            problems.append("%s: no block from %r to %r" % (name, item["start"], item["end"]))
+            continue
+        lines = lines[:start] + lines[end + 1:]
+        changes.append((item["class"], "removed %d line(s): %s" % (end - start + 1, item["reason"])))
+    for fname in cfg.get("drop_files", {}).get(name, []):
+        path, srcs = os.path.join(dst, fname), os.path.join(dst, "sources")
+        if os.path.exists(path):
+            os.remove(path)
+        if os.path.exists(srcs):
+            text = open(srcs).read().splitlines(True)
+            with open(srcs, "w", newline="\n") as f:
+                f.writelines(l for l in text if "(%s)" % fname not in l and not l.rstrip().endswith("  " + fname))
     for item in cfg["drop_lines"].get(name, []):
         rx = re.compile(item["pattern"])
         secs, kept, n = split_sections(lines), [], 0

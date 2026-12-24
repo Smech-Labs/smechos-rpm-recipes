@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: f0b956f949806e40e7f5fc890539ebdffa2e0d2c
+fedora-source:   https://src.fedoraproject.org/rpms/kf6-kdesu (rawhide)
+dist:            .smech1
+delta:           vanilla
+changes:
+  - vanilla: removed 1 line(s) matching KDESU_USE_SUDO_DEFAULT: Fedora makes kdesu use sudo; upstream's default is su

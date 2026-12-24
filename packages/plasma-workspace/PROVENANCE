@@ -9,3 +9,6 @@ changes:
   - branding: removed 1 line(s) matching ^Requires:\s+plasma-lookandfeel-fedora: makes Fedora's look-and-feel the default; stock Plasma defaults to Breeze
   - branding: removed subpackage plasma-lookandfeel-fedora (3 sections): Fedora look-and-feel for Plasma
   - integration: removed subpackage sddm-wayland-plasma (3 sections): SDDM greeter configuration; SmechOS uses Plasma Login Manager, not SDDM
+  - branding: removed 17 line(s): builds Fedora's three look-and-feel themes
+  - branding: removed 2 line(s): sets Fedora's wallpaper in those themes
+  - branding: removed 3 line(s) matching ^Source1[567]:: metadata of Fedora's look-and-feel themes

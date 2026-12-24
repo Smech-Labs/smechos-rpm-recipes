@@ -6,3 +6,6 @@ delta:           branding, integration
 changes:
   - branding: removed 2 line(s) matching desktop-backgrounds-compat: Fedora's wallpaper compatibility package; stock KDE wallpapers are used
   - integration: removed subpackage sddm-breeze (3 sections): SDDM theme; SmechOS uses Plasma Login Manager, not SDDM
+  - branding: changed %autosetup -a 20 -p1 to %autosetup -p1: Fedora's SDDM theme is not unpacked
+  - branding: removed 15 line(s): Fedora's SDDM theme with its wallpaper and logo
+  - branding: removed 1 line(s) matching breeze fedora sddm theme|f40-based preview|^Source20:: Fedora's SDDM theme tarball

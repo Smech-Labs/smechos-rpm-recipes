@@ -16,7 +16,6 @@ Source1: https://download.kde.org/%{stable_kf6}/plasma/%{maj_ver_kf6}.%{min_ver_
 
 # breeze fedora sddm theme components
 # includes f40-based preview (better than breeze or nothing at least)
-Source20:       breeze-fedora-0.3.tar.gz
 
 ## upstream patches
 
@@ -216,7 +215,7 @@ BuildArch: noarch
 
 
 %prep
-%autosetup -a 20 -p1
+%autosetup -p1
 
 
 %build
@@ -236,21 +235,6 @@ BuildArch: noarch
 grep "%{_kf6_docdir}" %{name}.lang > %{name}-doc.lang
 cat  %{name}.lang %{name}-doc.lang | sort | uniq -u > plasmadesktop6.lang
 
-# make fedora-breeze sddm theme variant.
-cp -alf %{buildroot}%{_datadir}/sddm/themes/breeze/ \
-        %{buildroot}%{_datadir}/sddm/themes/01-breeze-fedora
-# replace items
-install -m644 -p breeze-fedora/* \
-        %{buildroot}%{_datadir}/sddm/themes/01-breeze-fedora/
-# Set Fedora background
-bg_file_ext="jxl"
-if [ -f "/usr/share/backgrounds/default.png" ]; then
-bg_file_ext="png"
-fi
-sed -i -e "s|^background=.*$|background=/usr/share/backgrounds/default.${bg_file_ext}|g" %{buildroot}%{_datadir}/sddm/themes/01-breeze-fedora/theme.conf
-# Set Fedora distro vendor logo
-sed -i -e 's|^showlogo=.*$|showlogo=shown|g' %{buildroot}%{_datadir}/sddm/themes/01-breeze-fedora/theme.conf
-sed -i -e 's|^logo=.*$|logo=%{_datadir}/pixmaps/fedora_whitelogo.svg|g' %{buildroot}%{_datadir}/sddm/themes/01-breeze-fedora/theme.conf
 
 
 # SmechOS: files of the removed subpackage sddm-breeze are not shipped

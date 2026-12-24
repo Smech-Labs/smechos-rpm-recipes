@@ -55,7 +55,6 @@ Obsoletes: plasma-workspace-drkonqi < 5.10.95
 Provides: plasma-workspace-drkonqi = %{version}-%{release}
 
 %if (0%{?fedora} && 0%{?fedora} < 41) || (0%{?rhel} && 0%{?rhel} < 11)
-Requires: (dnf-command(debuginfo-install) if dnf)
 %endif
 Requires: konsole
 Requires: polkit
@@ -74,9 +73,6 @@ Requires: polkit
 
 %install
 %cmake_install
-# installdbgsymbols script
-install -p -D -m755 src/doc/examples/installdbgsymbols_fedora.sh \
-    %{buildroot}%{_libexecdir}/installdbgsymbols.sh
 
 %find_lang all --with-html --with-qt --all-name
 grep drkonqi.mo all.lang > plasma-drkonqi.lang
@@ -97,7 +93,6 @@ desktop-file-validate %{buildroot}/%{_datadir}/applications/org.kde.{drkonqi.cor
 %license LICENSES/*
 %{_bindir}/drkonqi-coredump-gui
 %{_libexecdir}/drkonqi
-%{_libexecdir}/installdbgsymbols.sh
 %{_libexecdir}/drkonqi-coredump-cleanup
 %{_libexecdir}/drkonqi-coredump-launcher
 %{_libexecdir}/drkonqi-coredump-processor

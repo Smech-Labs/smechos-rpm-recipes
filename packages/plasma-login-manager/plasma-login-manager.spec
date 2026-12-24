@@ -14,7 +14,6 @@ Source1: http://download.kde.org/%{stable_kf6}/plasma/%{maj_ver_kf6}.%{min_ver_k
 # README.scripts
 Source10:       README.scripts
 # sysconfig snippet
-Source11:       plasmalogin.sysconfig
 # sysusers config file. note these are shipped in the upstream tarball
 # but we cannot use the files from the tarball for %pre scriptlet
 # generation, so we duplicate them as source files for that purpose;
@@ -133,7 +132,6 @@ mkdir -p %{buildroot}%{_sysconfdir}/plasmalogin.conf.d
 mkdir -p %{buildroot}%{_prefix}/lib/plasmalogin/plasmalogin.conf.d
 
 install -Dpm 644 %{SOURCE10} %{buildroot}%{_datadir}/plasmalogin/scripts/README.scripts
-install -Dpm 644 %{SOURCE11} %{buildroot}%{_sysconfdir}/sysconfig/plasmalogin
 install -Dpm 644 %{SOURCE13} %{buildroot}%{_sysconfdir}/plasmalogin.conf
 
 mkdir -p %{buildroot}/run/plasmalogin
@@ -181,7 +179,6 @@ desktop-file-validate %{buildroot}/%{_datadir}/applications/kcm_plasmalogin.desk
 %dir %{_prefix}/lib/plasmalogin/plasmalogin.conf.d
 %config(noreplace) %{_sysconfdir}/plasmalogin/*
 %config(noreplace) %{_sysconfdir}/plasmalogin.conf
-%config(noreplace) %{_sysconfdir}/sysconfig/plasmalogin
 %{_prefix}/lib/pam.d/plasmalogin*
 %{_datadir}/dbus-1/system.d/org.freedesktop.DisplayManager-plasmalogin.conf
 %{_bindir}/plasmalogin

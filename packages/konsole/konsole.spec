@@ -21,7 +21,6 @@ Source0: https://download.kde.org/%{stable_kf6}/release-service/%{version}/src/%
 
 ## downstream patches
 # custom konsolerc that sets default to cache as well
-Source10: konsolerc
 
 BuildRequires: make
 BuildRequires: desktop-file-utils
@@ -101,7 +100,6 @@ Summary: Konsole kpart plugin
 %install
 %cmake_install
 
-install -m644 -p -D %{SOURCE10} %{buildroot}%{_kf6_sysconfdir}/xdg/konsolerc
 
 %find_lang konsole --with-html
 
@@ -131,7 +129,6 @@ xvfb-run -a bash -c "%ctest" || :
 
 
 %files part
-%config(noreplace) %{_kf6_sysconfdir}/xdg/konsolerc
 %{_kf6_libdir}/libkonsoleapp.so.*
 %{_kf6_libdir}/libkonsoleprivate.so.*
 %{_kf6_qtplugindir}/konsoleplugins/

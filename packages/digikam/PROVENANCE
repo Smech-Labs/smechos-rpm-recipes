@@ -1,0 +1,8 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: bc2ba58e538466e5b26e759a2952804285387a2f
+fedora-source:   https://src.fedoraproject.org/rpms/digikam (rawhide)
+dist:            .smech1
+delta:           vanilla
+changes:
+  - vanilla: removed 3 line(s): Fedora's extra import desktop file
+  - vanilla: removed 3 line(s) matching SOURCE10|^Source10:|digikam-import\.desktop|Nautilus \(#516447\)|# TODO: upstream me: Fedora's extra import desktop file

@@ -18,7 +18,6 @@ Source0: https://download.kde.org/%{stable_kf6}/plasma/%{version}/%{base_name}-%
 Source1: https://download.kde.org/%{stable_kf6}/plasma/%{version}/%{base_name}-%{version}.tar.xz.sig
 
 ## override some defaults, namely to enable offline updates
-Source10: discoverrc
 
 ## upstream patches
 
@@ -117,7 +116,6 @@ Recommends: %{name}-flatpak = %{version}-%{release}
 %endif
 
 # Enable -offline-updates by default
-Recommends: %{name}-offline-updates = %{version}-%{release}
 
 # handle upgrade path
 %if ! 0%{?snap}
@@ -186,15 +184,7 @@ Supplements: (%{name} and snapd)
 %{summary}.
 %endif
 
-%package offline-updates
-Summary: Plasma Discover Offline updates enablement
-Requires: %{name} = %{version}-%{release}
-%description offline-updates
-Enable Offline Updates feature by default
-in %{name}.
-
 %if 0%{?fedora}
-# Only used for Fedora Kinoite
 %package rpm-ostree
 Summary: Plasma Discover backend for rpm-ostree support
 Requires: %{name} = %{version}-%{release}
@@ -229,7 +219,6 @@ Supplements: (%{name} and plasma-workspace%{?_isa})
 %install
 %cmake_install
 
-install -m644 -p -D %{SOURCE10} %{buildroot}%{_kf6_sysconfdir}/xdg/discoverrc
 
 ## unpackaged files
 %if !0%{?snap}
@@ -243,6 +232,9 @@ rm -fv %{buildroot}%{_datadir}/applications/org.kde.discover.snap.desktop
 
 cat kcm_updates.lang plasma-discover.lang | sort | uniq -u > discover.lang
 
+
+# SmechOS: files of the removed subpackage offline-updates are not shipped
+rm -rf %{buildroot}%{_kf6_sysconfdir}/xdg/discoverrc
 
 %check
 appstream-util validate-relax --nonet %{buildroot}%{_kf6_metainfodir}/org.kde.discover.appdata.xml
@@ -325,9 +317,6 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/org.kde.discover.apps
 %{_datadir}/polkit-1/actions/org.kde.discover.libsnapclient.policy
 %{_kf6_datadir}/applications/org.kde.discover.snap.desktop
 %endif
-
-%files offline-updates
-%{_kf6_sysconfdir}/xdg/discoverrc
 
 %if 0%{?fedora}
 %files rpm-ostree

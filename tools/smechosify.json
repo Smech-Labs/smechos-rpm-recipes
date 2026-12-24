@@ -59,8 +59,8 @@
     },
     "plasma-drkonqi": {
       "drkonqi-installdbgsymbols.patch": [
-        "integration",
-        "Fedora debuginfo installation flow (dnf); SmechOS ships no DNF"
+        "vanilla",
+        "installs debug symbols with Fedora's dnf debuginfo-install"
       ]
     },
     "plasma-login-manager": {
@@ -144,6 +144,11 @@
         "pattern": "desktop-backgrounds-compat",
         "class": "branding",
         "reason": "Fedora's wallpaper compatibility package; stock KDE wallpapers are used"
+      },
+      {
+        "pattern": "breeze fedora sddm theme|f40-based preview|^Source20:",
+        "class": "branding",
+        "reason": "Fedora's SDDM theme tarball"
       }
     ],
     "plymouth": [
@@ -165,6 +170,11 @@
         "pattern": "^Recommends:\\s+fedora-appstream-metadata",
         "class": "branding",
         "reason": "Fedora's application catalog for Discover"
+      },
+      {
+        "pattern": "SOURCE10|^Source10:|enable offline updates|%\\{name\\}-offline-updates",
+        "class": "vanilla",
+        "reason": "Fedora's discoverrc (offline updates on)"
       }
     ],
     "plasma-workspace": [
@@ -172,6 +182,11 @@
         "pattern": "^Requires:\\s+plasma-lookandfeel-fedora",
         "class": "branding",
         "reason": "makes Fedora's look-and-feel the default; stock Plasma defaults to Breeze"
+      },
+      {
+        "pattern": "^Source1[567]:",
+        "class": "branding",
+        "reason": "metadata of Fedora's look-and-feel themes"
       }
     ],
     "plasma-setup": [
@@ -239,6 +254,41 @@
         "class": "branding",
         "reason": "a service that adds Fedora's Flatpak repositories; SmechOS systems use no Fedora repositories"
       }
+    ],
+    "konsole": [
+      {
+        "pattern": "SOURCE10|^Source10:|custom konsolerc|/xdg/konsolerc",
+        "class": "vanilla",
+        "reason": "Fedora's konsolerc (menu bar off, scrollback in the cache)"
+      }
+    ],
+    "kf6-kdesu": [
+      {
+        "pattern": "KDESU_USE_SUDO_DEFAULT",
+        "class": "vanilla",
+        "reason": "Fedora makes kdesu use sudo; upstream's default is su"
+      }
+    ],
+    "plasma-drkonqi": [
+      {
+        "pattern": "installdbgsymbols\\.sh|debuginfo-install\\) if dnf|# dnf debuginfo-install",
+        "class": "vanilla",
+        "reason": "Fedora debug symbol installer"
+      }
+    ],
+    "plasma-login-manager": [
+      {
+        "pattern": "SOURCE11|^Source11:|# sysconfig snippet|/sysconfig/plasmalogin",
+        "class": "vanilla",
+        "reason": "Fedora sysconfig snippet (a Red Hat bug workaround) nothing reads any more"
+      }
+    ],
+    "digikam": [
+      {
+        "pattern": "SOURCE10|^Source10:|digikam-import\\.desktop|Nautilus \\(#516447\\)|# TODO: upstream me",
+        "class": "vanilla",
+        "reason": "Fedora's extra import desktop file"
+      }
     ]
   },
   "remove_subpackages": {
@@ -305,6 +355,13 @@
         "class": "integration",
         "reason": "initial-setup GUI backend; SmechOS uses plasma-setup"
       }
+    ],
+    "plasma-discover": [
+      {
+        "name": "offline-updates",
+        "class": "vanilla",
+        "reason": "only forces offline updates on, a Fedora default"
+      }
     ]
   },
   "excluded": {
@@ -325,6 +382,86 @@
         "number": 900,
         "class": "branding",
         "reason": "removes Fedora branding and Fedora-specific defaults from the source tree (see the patch header)"
+      }
+    ]
+  },
+  "drop_blocks": {
+    "plasma-workspace": [
+      {
+        "start": "^# Populate initial lookandfeel",
+        "end": "^EOL",
+        "class": "branding",
+        "reason": "builds Fedora's three look-and-feel themes"
+      },
+      {
+        "start": "^sed -i .*Image=Fedora",
+        "end": "contents/defaults",
+        "class": "branding",
+        "reason": "sets Fedora's wallpaper in those themes"
+      }
+    ],
+    "plasma-desktop": [
+      {
+        "start": "^# make fedora-breeze sddm theme",
+        "end": "^sed -i -e 's\\|\\^logo=",
+        "class": "branding",
+        "reason": "Fedora's SDDM theme with its wallpaper and logo"
+      }
+    ],
+    "plasma-drkonqi": [
+      {
+        "start": "^# installdbgsymbols script",
+        "end": "installdbgsymbols\\.sh$",
+        "class": "vanilla",
+        "reason": "Fedora debug symbol installer script"
+      }
+    ],
+    "plasma-setup": [
+      {
+        "start": "^%triggerun -- fedora-release-common",
+        "end": "^exit 0",
+        "class": "branding",
+        "reason": "Fedora 44 upgrade scriptlet"
+      }
+    ],
+    "digikam": [
+      {
+        "start": "^desktop-file-install --vendor=\"\"",
+        "end": "SOURCE10\\}",
+        "class": "vanilla",
+        "reason": "Fedora's extra import desktop file"
+      }
+    ]
+  },
+  "drop_files": {
+    "plasma-workspace": [
+      "fedora-lookandfeel.json",
+      "fedoradark-lookandfeel.json",
+      "fedoralight-lookandfeel.json"
+    ],
+    "plasma-desktop": [
+      "breeze-fedora-0.3.tar.gz"
+    ],
+    "konsole": [
+      "konsolerc"
+    ],
+    "plasma-discover": [
+      "discoverrc"
+    ],
+    "plasma-login-manager": [
+      "plasmalogin.sysconfig"
+    ],
+    "digikam": [
+      "digikam-import.desktop"
+    ]
+  },
+  "replace": {
+    "plasma-desktop": [
+      {
+        "old": "%autosetup -a 20 -p1",
+        "new": "%autosetup -p1",
+        "class": "branding",
+        "reason": "Fedora's SDDM theme is not unpacked"
       }
     ]
   }

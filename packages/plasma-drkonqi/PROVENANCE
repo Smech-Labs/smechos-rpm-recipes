@@ -5,3 +5,6 @@ dist:            .smech1
 delta:           integration
 changes:
   - integration: dropped patch drkonqi-installdbgsymbols.patch: Fedora debuginfo installation flow (dnf); SmechOS ships no DNF
+  - vanilla: dropped patch drkonqi-installdbgsymbols.patch: installs debug symbols with Fedora's dnf debuginfo-install
+  - vanilla: removed 3 line(s): Fedora debug symbol installer script
+  - vanilla: removed 2 line(s) matching installdbgsymbols\.sh|debuginfo-install\) if dnf|# dnf debuginfo-install: Fedora debug symbol installer

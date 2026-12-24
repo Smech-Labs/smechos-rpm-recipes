@@ -5,3 +5,4 @@ dist:            .smech1
 delta:           vanilla
 changes:
   - vanilla: dropped patch konsole-history_location_default.patch: Fedora change: scrollback in the cache location by default
+  - vanilla: removed 3 line(s) matching SOURCE10|^Source10:|custom konsolerc|/xdg/konsolerc: Fedora's konsolerc (menu bar off, scrollback in the cache)

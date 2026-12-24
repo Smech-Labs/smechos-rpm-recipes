@@ -6,3 +6,4 @@ delta:           vanilla
 changes:
   - vanilla: dropped patch plasmalogin-environment_file.patch: Fedora-specific environment file handling
   - vanilla: dropped patch plasmalogin-rpmostree-tmpfiles-hack.patch: Fedora Atomic (rpm-ostree) workaround
+  - vanilla: removed 3 line(s) matching SOURCE11|^Source11:|# sysconfig snippet|/sysconfig/plasmalogin: Fedora sysconfig snippet (a Red Hat bug workaround) nothing reads any more

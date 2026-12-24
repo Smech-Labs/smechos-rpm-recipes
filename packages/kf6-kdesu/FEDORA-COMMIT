@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/kf6-kdesu
+branch: rawhide
+commit: f0b956f949806e40e7f5fc890539ebdffa2e0d2c
+committed: 2026-12-05T11:04:10-05:00
+subject: 6.33.0

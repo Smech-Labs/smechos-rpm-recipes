@@ -8,3 +8,5 @@ changes:
   - vanilla: dropped patch discover-pk-refresh-timer.patch: Fedora change: PackageKit refresh every 12 h
   - vanilla: dropped patch 0001-PackageKitBackend-always-return-highest-versioned-av.patch: Fedora workaround for its PackageKit backend; SmechOS replaces the backend with spk
   - branding: removed 1 line(s) matching ^Recommends:\s+fedora-appstream-metadata: Fedora's application catalog for Discover
+  - vanilla: removed 3 line(s) matching SOURCE10|^Source10:|enable offline updates|%\{name\}-offline-updates: Fedora's discoverrc (offline updates on)
+  - vanilla: removed subpackage offline-updates (3 sections): only forces offline updates on, a Fedora default
