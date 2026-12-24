@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: a9b1ffa54df67e8b4658d140c9496408615dec7e
+fedora-source:   https://src.fedoraproject.org/rpms/flatpak (rawhide)
+dist:            .smech1
+delta:           branding
+changes:
+  - branding: removed 6 line(s) matching flatpak-add-fedora-repos|%\{SOURCE1\}: a service that adds Fedora's Flatpak repositories; SmechOS systems use no Fedora repositories

@@ -1,0 +1,10 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: b130f7d22baa35555dbf3428cddf56750e52212b
+fedora-source:   https://src.fedoraproject.org/rpms/firewalld (rawhide)
+dist:            .smech1
+delta:           branding, vanilla
+changes:
+  - branding: removed the FedoraServer and FedoraWorkstation zones and the server and workstation configurations that made them the default; upstream's default zone "public" applies
+  - vanilla: dropped patch fedora-only-MDNS-default.patch: opens mDNS in the public and work zones, which upstream does not
+  - kept: the server/desktop polkit choice (integration)
+notes:           maintained by hand, not by tools/smechosify.py

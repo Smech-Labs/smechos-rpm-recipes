@@ -232,6 +232,13 @@
         "class": "vanilla",
         "reason": "Fedora wheel-group clock policy (file removed by the patch)"
       }
+    ],
+    "flatpak": [
+      {
+        "pattern": "flatpak-add-fedora-repos|%\\{SOURCE1\\}",
+        "class": "branding",
+        "reason": "a service that adds Fedora's Flatpak repositories; SmechOS systems use no Fedora repositories"
+      }
     ]
   },
   "remove_subpackages": {

@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/flatpak
+branch: rawhide
+commit: a9b1ffa54df67e8b4658d140c9496408615dec7e
+committed: 2026-11-27T11:16:22+01:00
+subject: Upstream switched from gtk-doc to gi-docgen
