@@ -65,6 +65,12 @@ if meta:
     s = once(s, "\n%prep\n", "\n# SmechOS: Fedora's package names, as metapackages\n%ifarch x86_64\n" + "\n".join(meta) + "%endif\n\n%prep\n")
     s = once(s, "\n%changelog", "\n%ifarch x86_64\n" + "".join(files) + "%endif\n\n%changelog")
 write(os.path.join(dst, "smech-linux.spec"), s)
+# git on Windows does not keep executable bits; put the upstream ones back into the index
+subprocess.run(["git", "-C", rc, "add", "packages/smech-linux"], check=True, capture_output=True)
+for line in subprocess.run(["git", "-C", fk, "ls-files", "-s"], capture_output=True, text=True, check=True).stdout.splitlines():
+    mode, path = line.split()[0], line.split("\t", 1)[1]
+    if mode == "100755":
+        subprocess.run(["git", "-C", rc, "update-index", "--chmod=+x", "packages/smech-linux/" + path], check=True)
 provenance(dst, "smech-linux", "kernel", commit(fk), [
     "branding: renamed kernel to smech-linux; Fedora's package names are metapackages that require it",
     "integration: still provides the kernel-*-uname-r names that driver packages require",
