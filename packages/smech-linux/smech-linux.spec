@@ -265,7 +265,7 @@ Summary: The Linux kernel
 # ynl
 %define with_ynl      %{?_without_ynl:      0} %{?!_without_ynl:      1}
 # kernel-debuginfo
-%define with_debuginfo 0
+%define with_debuginfo %{?_without_debuginfo: 0} %{?!_without_debuginfo: 1}
 # kernel-kmap-internal: source-to-module mapping data (JSON)
 %define with_kmap      %{?_without_kmap:      0} %{?!_without_kmap:      1}
 # kernel-abi-stablelists

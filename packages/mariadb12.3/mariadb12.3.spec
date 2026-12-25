@@ -7,7 +7,8 @@
 %{!?mariadb_default:%global mariadb_default 1}
 
 # Regression tests may take a long time (many cores recommended), skip them by
-%{!?runselftest:%global runselftest 1}
+# SmechOS: the test suite needs more disk than the builder has
+%global runselftest 0
 
 # Set this to 1 to see which tests fail, but 0 on production ready build
 %global ignore_testsuite_result 0
@@ -970,8 +971,7 @@ fi
 
 %build
 # fail quickly and obviously if user tries to build as root
-# SmechOS: the test suite needs more disk than the builder has
-%if 0
+%if %runselftest
     if [ x"$(id -u)" = "x0" ]; then
         echo "mysql's regression tests fail if run as root."
         echo "If you really need to build the RPM as root, use"

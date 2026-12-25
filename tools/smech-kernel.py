@@ -51,10 +51,9 @@ s = re.sub(r"(?m)^(Provides: )%\{name\}(\S*-uname-r = .*?)(\\?)$",
            lambda m: "%s%%{name}%s%s\n%skernel%s%s" % (m[1], m[2], m[3], m[1], m[2], m[3]), s)
 # an initramfs that boots on any machine, not only the one it was made on
 s = once(s, "%define kernel_reqprovconf(o) \\\n", "%define kernel_reqprovconf(o) \\\nRequires(pre): dracut-config-generic\\\n")
-# SmechOS: release kernels only (no debug variants or debuginfo)
+# SmechOS: no debug variants. Debuginfo stays on: without it the kernel has no BTF.
 s, n1 = re.subn(r"(?m)^%define with_debug     %\{.*$", "%define with_debug 0", s)
-s, n2 = re.subn(r"(?m)^%define with_debuginfo %\{.*$", "%define with_debuginfo 0", s)
-assert (n1, n2) == (1, 1), (n1, n2)
+assert n1 == 1, n1
 meta, files = [], []
 for n in sorted(x for x in set(names) if "smech-linux" in x and not re.search("debuginfo|internal|selftests|-doc$", x)):
     old = n.replace("smech-linux", "kernel")
@@ -75,7 +74,7 @@ provenance(dst, "smech-linux", "kernel", commit(fk), [
     "branding: renamed kernel to smech-linux; Fedora's package names are metapackages that require it",
     "integration: still provides the kernel-*-uname-r names that driver packages require",
     "integration: requires dracut-config-generic, so the initramfs is not limited to the machine that built it",
-    "integration: builds release kernels only (no debug variants, no debuginfo)"])
+    "integration: builds release kernels only (no debug variants)"])
 
 # ---------------------------------------------------------------- firmware
 dst = os.path.join(rc, "packages", "smech-linux-firmware")

@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: 20158a5b04ac9c7df0bcc119e72ec4552d6f1927
+fedora-source:   https://src.fedoraproject.org/rpms/cmake (rawhide)
+dist:            .smech1
+delta:           build-fix
+changes:
+  - build-fix: temporary bootstrap build with bundled libraries and no GUI, to stop depending on Fedora's cmake

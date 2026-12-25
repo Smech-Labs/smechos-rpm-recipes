@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: 20158a5b04ac9c7df0bcc119e72ec4552d6f1927
+fedora-source:   https://src.fedoraproject.org/rpms/babeltrace2 (rawhide)
+dist:            .smech1
+delta:           build-fix
+changes:
+  - build-fix: include <sstream> where std::ostringstream is used
