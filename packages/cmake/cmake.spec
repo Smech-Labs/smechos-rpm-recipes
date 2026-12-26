@@ -176,6 +176,8 @@ BuildRequires:  vim-filesystem
 BuildRequires:  emacs
 %endif
 BuildRequires:  openssl-devel
+# SmechOS: listed again here, as the bootstrap build skips it above and %{vimfiles_root} needs it
+BuildRequires:  vim-filesystem
 %if %{with rpm}
 %if %{with python3}
 %{!?python3_pkgversion: %global python3_pkgversion 3}
