@@ -1,0 +1,5 @@
+repository: https://src.fedoraproject.org/rpms/openal-soft
+branch: rawhide
+commit: 3f9378cc6baadc32469460772eff1593fdbee752
+committed: 2026-09-03T22:08:27+02:00
+subject: Rebuilt for FFmpeg 9

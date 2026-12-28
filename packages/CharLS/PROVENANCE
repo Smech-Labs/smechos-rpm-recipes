@@ -1,0 +1,7 @@
+upstream-repo:   smechos-rpm-recipes-upstream-rebuild
+upstream-commit: aa1d646e45922a44de10b696a9ea0426baaa7382
+fedora-source:   https://src.fedoraproject.org/rpms/CharLS (rawhide)
+dist:            .smech1
+delta:           build-fix
+changes:
+  - build-fix: include <fstream> in test/util.h (GCC 17)
