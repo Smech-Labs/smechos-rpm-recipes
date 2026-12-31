@@ -1,3 +1,6 @@
+# SmechOS: GCC 17 crashes (internal compiler error) in the LTO link of libQt6WebEngineQuick.
+%global _lto_cflags %{nil}
+
 %global qt_module qtwebengine
 
 %global _hardened_build 1
