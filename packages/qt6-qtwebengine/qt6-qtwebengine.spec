@@ -542,6 +542,17 @@ ln -s /usr/lib/python%{python3_version}/site-packages/six.py src/3rdparty/chromi
 # copy the Chromium license so it is installed with the appropriate name
 cp -p src/3rdparty/chromium/LICENSE LICENSE.Chromium
 
+# SmechOS: GCC 17 miscompiles types marked clang::trivial_abi, so v8_context_snapshot_generator segfaults
+# (https://bugs.gentoo.org/984758). Use the attribute with Clang only, as Gentoo does.
+for f in base/compiler_specific.h:'__has_cpp_attribute(clang::trivial_abi)' \
+         base/allocator/partition_allocator/src/partition_alloc/partition_alloc_base/compiler_specific.h:'PA_HAS_CPP_ATTRIBUTE(clang::trivial_abi)' \
+         skia/config/SkUserConfig.h:'__has_attribute(trivial_abi)'; do
+  h=src/3rdparty/chromium/${f%%%%:*}
+  c=${f#*:}
+  sed -i "s/^#if $c\$/#if $c \&\& defined(__clang__)/" "$h"
+  grep -qF "#if $c && defined(__clang__)" "$h"
+done
+
 
 # use system libraries not handled by cmake options correctly
 system_libs=()

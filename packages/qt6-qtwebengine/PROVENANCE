@@ -4,4 +4,5 @@ fedora-source:   https://src.fedoraproject.org/rpms/qt6-qtwebengine (rawhide)
 dist:            .smech1
 delta:           build-fix
 changes:
+  - build-fix: use trivial_abi with Clang only, GCC 17 miscompiles it (v8_context_snapshot_generator segfault)
   - build-fix: diagnostic: print a gdb backtrace when v8_context_snapshot_generator segfaults
